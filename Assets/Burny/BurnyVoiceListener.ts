@@ -253,7 +253,7 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     return value > 0 ? value : null
   }
 
-  /** Food words after the unit: "for the rice" -> "rice"; none -> "timer". */
+  /** Food words after the unit: "for the rice" -> "rice"; none -> "" (pot name). */
   private parseFood(tokens: string[], unitIndex: number): string {
     const after = tokens.slice(unitIndex + 1)
     let i = 0
@@ -268,7 +268,7 @@ export class BurnyVoiceListener extends BaseScriptComponent {
       food = food.substring(0, food.length - " please".length).trim()
     }
     if (food.length === 0) {
-      return "timer"
+      return ""
     }
     return food.substring(0, Math.min(food.length, 24))
   }

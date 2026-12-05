@@ -16,8 +16,10 @@ export class BurnyVoice extends BaseScriptComponent {
     if (isNull(pot)) {
       return
     }
-    pot.createTimer(minutes * 60, foodName)
-    print("[Burny] voice: created " + minutes + " min for " + foodName + " on Pot " + (target + 1))
+    const dish = foodName.trim()
+    const spoken = dish === "" ? "timer" : dish
+    pot.createTimer(minutes * 60, spoken, true, dish === "" ? null : dish)
+    print("[Burny] voice: created " + minutes + " min for " + spoken + " on Pot " + (target + 1))
   }
 
   /** "How much is left?": force the detail label ~4 s on the gazed pot. */

@@ -78,6 +78,7 @@ export class PotController extends BaseScriptComponent {
   private chimeRepeatT: number = 0
   private chimePendingT: number = 0
   private forcedDetailT: number = 0
+  private dishName: string | null = null // voice food name (null = show potName)
 
   private detailFade: Fade | null = null
   private chipFade: Fade | null = null
@@ -144,13 +145,19 @@ export class PotController extends BaseScriptComponent {
   // ---- public API (chips, voice, gaze, test hooks all go through here) ----
 
   /** Shared entry point: chips AND voice call this to create a timer. */
-  createTimer(seconds: number, label: string, hideChipsNow: boolean = true): void {
+  createTimer(
+    seconds: number,
+    label: string,
+    hideChipsNow: boolean = true,
+    dishName: string | null = null
+  ): void {
     if (this.state === "running" || this.state === "paused" || this.state === "done") {
       return // chips never show on a non-empty pot; guard anyway
     }
     this.totalSeconds = seconds
     this.remainingSeconds = seconds
     this.state = "running"
+    this.dishName = dishName // voice food name; chips/hooks leave null (pot name)
     this.animatingOut = false
     this.animT = 0
     this.holding = false
@@ -349,6 +356,7 @@ export class PotController extends BaseScriptComponent {
     this.state = "empty"
     this.totalSeconds = 0
     this.remainingSeconds = 0
+    this.dishName = null
     this.holding = false
     this.holdT = 0
     this.animatingOut = true
@@ -364,6 +372,7 @@ export class PotController extends BaseScriptComponent {
     this.state = "empty"
     this.totalSeconds = 0
     this.remainingSeconds = 0
+    this.dishName = null
     this.alertT = 0
     this.animatingOut = true
     this.animT = 0
@@ -549,13 +558,25 @@ export class PotController extends BaseScriptComponent {
     if (isNull(this.detailText)) {
       return
     }
+    const name = this.displayName()
     if (this.state === "running") {
-      this.detailText.text = this.potName + " " + formatTime(this.remainingSeconds)
+      this.detailText.text = name + " " + formatTime(this.remainingSeconds)
     } else if (this.state === "paused") {
-      this.detailText.text = this.potName + " Paused " + formatTime(this.remainingSeconds)
+      this.detailText.text = name + " Paused " + formatTime(this.remainingSeconds)
     } else if (this.state === "done") {
-      this.detailText.text = this.potName + " Done"
+      this.detailText.text = name + " Done"
     }
+  }
+
+  /** Detail label name: voice dish ("Rice") when set, else the pot name. */
+  private displayName(): string {
+    if (isNull(this.dishName) || this.dishName.length === 0) {
+      return this.potName
+    }
+    return this.dishName
+      .split(" ")
+      .map((w) => (w.length === 0 ? w : w.charAt(0).toUpperCase() + w.substring(1)))
+      .join(" ")
   }
 
   // ---- visibility + fades ----

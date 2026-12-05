@@ -11,6 +11,7 @@ import {BurnyAlertScenario} from "./BurnyAlertScenario"
 import {BurnyAlertOverlapScenario} from "./BurnyAlertOverlapScenario"
 import {BurnyVoiceScenario} from "./BurnyVoiceScenario"
 import {BurnyArFeelScenario} from "./BurnyArFeelScenario"
+import {BurnyVoiceParserScenario} from "./BurnyVoiceParserScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -24,6 +25,7 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "burny-alert", typename: BurnyAlertScenario.getTypeName()},
     {id: "burny-alert-overlap", typename: BurnyAlertOverlapScenario.getTypeName()},
     {id: "burny-voice", typename: BurnyVoiceScenario.getTypeName()},
-    {id: "burny-ar-feel", typename: BurnyArFeelScenario.getTypeName()}
+    {id: "burny-ar-feel", typename: BurnyArFeelScenario.getTypeName()},
+    {id: "burny-voice-parser", typename: BurnyVoiceParserScenario.getTypeName()}
   ]
 }
