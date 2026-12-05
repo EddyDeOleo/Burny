@@ -4,15 +4,16 @@
 //   button (or calling startListening() from another script). Each start
 //   builds fresh transcription options, so one session owns one options
 //   object (this also lets LEAF's LeafVoiceInteractor capture sessions).
-// - FINAL transcripts only are parsed into the existing BurnyVoice methods
-//   (voiceCreate / voiceQuery) — the same shared entries the pinch chips use.
+// - Final transcripts only are parsed into the existing BurnyVoice methods
+//   (create / query / pause / resume / cancel / dismiss) — the same shared
+//   entries the pinch gestures use.
 // - Pinch chips are untouched and remain the fallback input path.
 // - Safe when ASR is unavailable (not signed in, no mic, no internet): every
 //   failure is a log line and the toggle flips back to idle. LEAF scenarios
 //   never start a session, so their behavior is unchanged.
 
 import {Interactable} from "SpectaclesInteractionKit.lspkg/Components/Interaction/Interactable/Interactable"
-import {BurnyVoice} from "./BurnyVoice"
+import {BurnyVoice, VoiceTarget} from "./BurnyVoice"
 import {findInScene} from "./BurnyUtil"
 
 const SILENCE_UNTIL_FINAL_MS = 800
@@ -49,6 +50,9 @@ const NUMBER_WORDS: {[word: string]: number} = {
   an: 1,
   half: 0.5
 }
+
+// Filler words stripped when extracting a control-command target.
+const FILLER_WORDS = ["the", "a", "an", "my", "please", "timer", "timers", "pot", "pots"]
 
 @component
 export class BurnyVoiceListener extends BaseScriptComponent {
@@ -182,6 +186,21 @@ export class BurnyVoiceListener extends BaseScriptComponent {
       print("[Burny] voice listener: BurnyVoice not found on BurnyRoot")
       return
     }
+    // Explicit control verbs win over creates ("stop the rice" never creates).
+    const control = this.parseControl(norm)
+    if (control !== null) {
+      print("[Burny] voice -> " + control.action + " (\"" + text + "\")")
+      if (control.action === "pause") {
+        voice.voicePause(control.target)
+      } else if (control.action === "resume") {
+        voice.voiceResume(control.target)
+      } else if (control.action === "cancel") {
+        voice.voiceCancel(control.target)
+      } else {
+        voice.voiceDismiss(control.target)
+      }
+      return
+    }
     // An explicit duration wins over a query ("eight minutes left" creates).
     const create = this.parseCreate(norm)
     if (create !== null) {
@@ -197,6 +216,67 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     }
     print("[Burny] voice: no command in \"" + text + "\" "
       + "(try \"eight minutes for the rice\" / \"how much is left?\")")
+  }
+
+  /**
+   * Control commands: pause/hold on, resume/continue, cancel/turn off/remove,
+   * stop/dismiss — each with an optional dish/number target left in the words
+   * around the verb.
+   */
+  private parseControl(
+    norm: string
+  ): {action: "pause" | "resume" | "cancel" | "dismiss", target: VoiceTarget} | null {
+    const tokens = norm.split(" ")
+    const has = (w: string): boolean => tokens.indexOf(w) >= 0
+    let action: "pause" | "resume" | "cancel" | "dismiss" | null = null
+    let verbs: string[] = []
+    if (has("cancel") || has("remove") || (has("turn") && has("off"))) {
+      action = "cancel"
+      verbs = ["cancel", "remove", "turn", "off"]
+    } else if (has("dismiss") || has("stop")) {
+      action = "dismiss"
+      verbs = ["dismiss", "stop"]
+    } else if (has("pause") || norm.indexOf("hold on") >= 0) {
+      action = "pause"
+      verbs = ["pause", "hold", "on"]
+    } else if (has("resume") || has("continue")) {
+      action = "resume"
+      verbs = ["resume", "continue"]
+    } else {
+      return null
+    }
+    const rest = tokens.filter(
+      (t) => verbs.indexOf(t) < 0 && FILLER_WORDS.indexOf(t) < 0
+    )
+    return {action: action, target: this.parseTargetRef(rest)}
+  }
+
+  /** Target reference: pure number ("two") -> number, else dish words, else gazed. */
+  private parseTargetRef(rest: string[]): VoiceTarget {
+    if (rest.length === 0) {
+      return {kind: "gazed"}
+    }
+    if (rest.length <= 2) {
+      let value = 0
+      let allNumber = true
+      for (let i = 0; i < rest.length; i++) {
+        const token = rest[i]
+        if (/^\d+$/.test(token)) {
+          value += parseInt(token, 10)
+        } else {
+          const w = NUMBER_WORDS[token]
+          if (w === undefined) {
+            allNumber = false
+            break
+          }
+          value += w
+        }
+      }
+      if (allNumber) {
+        return {kind: "number", n: value}
+      }
+    }
+    return {kind: "dish", name: rest.join(" ").substring(0, 24)}
   }
 
   /** "<amount> <unit> [for [the] <food>]": "eight minutes for the rice". */

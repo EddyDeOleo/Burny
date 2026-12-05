@@ -2,7 +2,9 @@
 // mic-toggle pinch, with ASR results mocked deterministically by LEAF's
 // LeafVoiceInteractor (no microphone, login, or network needed). Covers:
 // interim ignored, creates (words/compounds/seconds), voice dish label,
-// chip label unchanged, query force + expiry, nonsense ignored, error idle.
+// chip label unchanged, query force + expiry, nonsense ignored, error idle,
+// plus pause/resume/cancel/dismiss by dish/number/gaze, ambiguous and
+// missing targets, and dismiss of a finished alert.
 
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
@@ -84,7 +86,8 @@ export class BurnyVoiceParserScenario extends Scenario {
     expect(hooks.getRemaining(2)).toBeGreaterThan(1490)
     expect(hooks.getRemaining(2)).toBeLessThan(1501)
 
-    // Seconds unit (frees pot 1 first with a hold-cancel).
+    // Seconds unit (frees pot 1 first with a hold-cancel). Generous length
+    // so it is still running when the control section cancels it below.
     hooks.holdStart(0)
     await sleep(1300)
     hooks.holdEnd(0)
@@ -92,11 +95,11 @@ export class BurnyVoiceParserScenario extends Scenario {
     expect(hooks.getPotState(0)).toBe("empty")
     hooks.simulateGaze(0)
     await sleep(300)
-    await voice.say("ten seconds please")
+    await voice.say("thirty seconds please")
     await sleep(300)
     expect(hooks.getPotState(0)).toBe("running")
-    expect(hooks.getRemaining(0)).toBeGreaterThan(5)
-    expect(hooks.getRemaining(0)).toBeLessThan(15)
+    expect(hooks.getRemaining(0)).toBeGreaterThan(20)
+    expect(hooks.getRemaining(0)).toBeLessThan(35)
 
     // Query forces the detail label while looked away.
     hooks.simulateGaze(1)
@@ -133,6 +136,105 @@ export class BurnyVoiceParserScenario extends Scenario {
     await sleep(300)
     expect(listener.isListeningNow()).toBe(false)
     expect(micLabelText()).toBe("VOICE")
+
+    // ---- Control commands (pause / resume / cancel / dismiss) ----
+
+    // Mic back on for the control section.
+    await interactor.trigger(found[0])
+    await sleep(300)
+    expect(listener.isListeningNow()).toBe(true)
+
+    // Cancel by number ("pot one" -> index 0).
+    await voice.say("cancel pot one")
+    await sleep(300)
+    expect(hooks.getPotState(0)).toBe("empty")
+
+    // Pause by dish, twice (the second is a no-op).
+    await voice.say("pause the rice")
+    await sleep(300)
+    expect(hooks.getPotState(1)).toBe("paused")
+    await voice.say("pause the rice")
+    await sleep(300)
+    expect(hooks.getPotState(1)).toBe("paused")
+
+    // Pause by number, resume bare on the gazed pot.
+    await voice.say("pause timer three")
+    await sleep(300)
+    expect(hooks.getPotState(2)).toBe("paused")
+    hooks.simulateGaze(2)
+    await sleep(300)
+    await voice.say("continue")
+    await sleep(300)
+    expect(hooks.getPotState(2)).toBe("running")
+
+    // Bare "cancel" never fires, even while gazing a live timer.
+    hooks.simulateGaze(1)
+    await sleep(300)
+    await voice.say("cancel")
+    await sleep(300)
+    expect(hooks.getPotState(1)).toBe("paused")
+
+    // Non-existent dish and number targets do nothing.
+    await voice.say("cancel the soup")
+    await sleep(300)
+    expect(hooks.getPotState(1)).toBe("paused")
+    expect(hooks.getPotState(2)).toBe("running")
+    await voice.say("pause pot nine")
+    await sleep(300)
+    expect(hooks.getPotState(1)).toBe("paused")
+    expect(hooks.getPotState(2)).toBe("running")
+
+    // Ambiguous dish ("rice" on two pots): nothing fires until numbered.
+    await voice.say("cancel the pasta")
+    await sleep(300)
+    expect(hooks.getPotState(2)).toBe("empty")
+    hooks.simulateGaze(2)
+    await sleep(300)
+    await voice.say("six minutes for the rice")
+    await sleep(300)
+    expect(hooks.getPotState(2)).toBe("running")
+    await voice.say("pause the rice")
+    await sleep(300)
+    expect(hooks.getPotState(1)).toBe("paused") // unchanged: ambiguous
+    expect(hooks.getPotState(2)).toBe("running") // unchanged: ambiguous
+    await voice.say("pause pot three")
+    await sleep(300)
+    expect(hooks.getPotState(2)).toBe("paused")
+
+    // Dismiss a finished alert by dish ("stop" verb).
+    await voice.say("cancel pot three")
+    await sleep(300)
+    expect(hooks.getPotState(2)).toBe("empty")
+    await voice.say("resume timer two")
+    await sleep(300)
+    expect(hooks.getPotState(1)).toBe("running")
+    hooks.setRemaining(1, 0.4)
+    await sleep(800)
+    expect(hooks.getPotState(1)).toBe("done")
+    await voice.say("stop the rice")
+    await sleep(300)
+    expect(hooks.getPotState(1)).toBe("empty")
+
+    // Dismiss refuses live and empty pots (then cleans up after itself).
+    hooks.simulateGaze(0)
+    await sleep(300)
+    await voice.say("five minutes for the soup")
+    await sleep(300)
+    expect(hooks.getPotState(0)).toBe("running")
+    await voice.say("dismiss the soup")
+    await sleep(300)
+    expect(hooks.getPotState(0)).toBe("running") // still going: not dismissed
+    await voice.say("cancel the soup")
+    await sleep(300)
+    expect(hooks.getPotState(0)).toBe("empty")
+    await voice.say("dismiss pot one")
+    await sleep(300)
+    expect(hooks.getPotState(0)).toBe("empty") // nothing to dismiss
+
+    // Mic off at the end (tidy state for the next run).
+    await interactor.trigger(found[0])
+    await sleep(300)
+    expect(listener.isListeningNow()).toBe(false)
 
     voice.detach()
     hooks.clearGazeOverride() // leave the lens in live-gaze mode

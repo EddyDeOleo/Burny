@@ -211,6 +211,11 @@ export class PotController extends BaseScriptComponent {
     return this.remainingSeconds
   }
 
+  /** Voice dish name for target matching (null for chip/hook timers). */
+  getDishName(): string | null {
+    return this.dishName
+  }
+
   /** Test accessor: current ring color as "r,g,b" (2 decimals). */
   getRingColorString(): string {
     if (isNull(this.ringMaterial)) {
@@ -339,19 +344,38 @@ export class PotController extends BaseScriptComponent {
 
   private togglePause(): void {
     if (this.state === "running") {
-      this.state = "paused"
-      this.updateDetailText()
-      print("[Burny] " + this.potName + " paused at " + formatTime(this.remainingSeconds))
+      this.pauseTimer()
     } else if (this.state === "paused") {
-      this.state = "running"
-      this.updateDetailText()
-      print("[Burny] " + this.potName + " resumed at " + formatTime(this.remainingSeconds))
+      this.resumeTimer()
     }
   }
 
-  private cancelTimer(): void {
+  /** Pause a running timer (quick pinch / voice "pause"). False if not running. */
+  pauseTimer(): boolean {
+    if (this.state !== "running") {
+      return false
+    }
+    this.state = "paused"
+    this.updateDetailText()
+    print("[Burny] " + this.potName + " paused at " + formatTime(this.remainingSeconds))
+    return true
+  }
+
+  /** Resume a paused timer (quick pinch / voice "resume"). False if not paused. */
+  resumeTimer(): boolean {
+    if (this.state !== "paused") {
+      return false
+    }
+    this.state = "running"
+    this.updateDetailText()
+    print("[Burny] " + this.potName + " resumed at " + formatTime(this.remainingSeconds))
+    return true
+  }
+
+  /** Cancel a running/paused timer (pinch-hold / voice "cancel"). False if none. */
+  cancelTimer(): boolean {
     if (this.state !== "running" && this.state !== "paused") {
-      return
+      return false
     }
     this.state = "empty"
     this.totalSeconds = 0
@@ -363,11 +387,13 @@ export class PotController extends BaseScriptComponent {
     this.animT = 0
     this.hideDetail(false)
     print("[Burny] " + this.potName + " cancelled")
+    return true
   }
 
-  private dismissAlert(): void {
+  /** Clear a finished alert (Done pinch / voice "dismiss"). False if not done. */
+  dismissAlert(): boolean {
     if (this.state !== "done") {
-      return
+      return false
     }
     this.state = "empty"
     this.totalSeconds = 0
@@ -378,6 +404,7 @@ export class PotController extends BaseScriptComponent {
     this.animT = 0
     this.hideDetail(false)
     print("[Burny] " + this.potName + " alert dismissed")
+    return true
   }
 
   // ---- per-frame ----
