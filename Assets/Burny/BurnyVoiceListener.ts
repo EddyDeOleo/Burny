@@ -1,0 +1,357 @@
+// BurnyVoiceListener: gated real speech recognition (LensStudio:AsrModule).
+// - NO AUTOSTART: OnStartEvent only wires the mic toggle button. A session
+//   starts only behind an explicit user action: pinching the VoiceMic toggle
+//   button (or calling startListening() from another script). Each start
+//   builds fresh transcription options, so one session owns one options
+//   object (this also lets LEAF's LeafVoiceInteractor capture sessions).
+// - FINAL transcripts only are parsed into the existing BurnyVoice methods
+//   (voiceCreate / voiceQuery) — the same shared entries the pinch chips use.
+// - Pinch chips are untouched and remain the fallback input path.
+// - Safe when ASR is unavailable (not signed in, no mic, no internet): every
+//   failure is a log line and the toggle flips back to idle. LEAF scenarios
+//   never start a session, so their behavior is unchanged.
+
+import {Interactable} from "SpectaclesInteractionKit.lspkg/Components/Interaction/Interactable/Interactable"
+import {BurnyVoice} from "./BurnyVoice"
+import {findInScene} from "./BurnyUtil"
+
+const SILENCE_UNTIL_FINAL_MS = 800
+const LABEL_IDLE = "VOICE"
+const LABEL_LISTENING = "LISTENING"
+
+const NUMBER_WORDS: {[word: string]: number} = {
+  zero: 0,
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+  twenty: 20,
+  thirty: 30,
+  forty: 40,
+  fifty: 50,
+  sixty: 60,
+  a: 1,
+  an: 1,
+  half: 0.5
+}
+
+@component
+export class BurnyVoiceListener extends BaseScriptComponent {
+  private asrModule: AsrModule | null = null
+  private listening: boolean = false
+  private micLabel: Text | null = null
+
+  onAwake(): void {
+    try {
+      this.asrModule = require("LensStudio:AsrModule") as AsrModule
+    } catch (e) {
+      print("[Burny] voice listener: AsrModule unavailable (" + e + ")")
+    }
+    this.createEvent("OnStartEvent").bind(() => this.onStartLocal())
+    this.createEvent("OnDestroyEvent").bind(() => this.onDestroyLocal())
+  }
+
+  private onStartLocal(): void {
+    // Mic toggle wiring only — no startTranscribing here (no autostart).
+    this.wireMicToggle()
+    print("[Burny] voice listener ready (mic idle — pinch VOICE to start listening)")
+  }
+
+  private onDestroyLocal(): void {
+    if (this.listening && !isNull(this.asrModule)) {
+      this.listening = false
+      this.asrModule.stopTranscribing()
+    }
+  }
+
+  /** Explicit user action: start a transcription session (mic toggle calls this). */
+  startListening(): void {
+    if (isNull(this.asrModule)) {
+      print("[Burny] voice: speech recognition unavailable in this session")
+      return
+    }
+    if (this.listening) {
+      return
+    }
+    try {
+      const options = AsrModule.AsrTranscriptionOptions.create()
+      options.silenceUntilTerminationMs = SILENCE_UNTIL_FINAL_MS
+      options.mode = AsrModule.AsrMode.HighAccuracy
+      options.onTranscriptionUpdateEvent.add(
+        (e: AsrModule.TranscriptionUpdateEvent) => this.onTranscription(e)
+      )
+      options.onTranscriptionErrorEvent.add(
+        (code: AsrModule.AsrStatusCode) => this.onTranscriptionError(code)
+      )
+      this.asrModule.startTranscribing(options)
+    } catch (e) {
+      print("[Burny] voice: startTranscribing failed (" + e + ")")
+      return
+    }
+    this.listening = true
+    this.setMicLabel(LABEL_LISTENING)
+    print("[Burny] voice: listening — speak a command "
+      + "(\"eight minutes for the rice\" / \"how much is left?\")")
+  }
+
+  /** Explicit user action: stop the transcription session. */
+  stopListening(): void {
+    if (!this.listening) {
+      return
+    }
+    this.listening = false
+    this.setMicLabel(LABEL_IDLE)
+    if (!isNull(this.asrModule)) {
+      try {
+        this.asrModule.stopTranscribing()
+      } catch (e) {
+        print("[Burny] voice: stopTranscribing failed (" + e + ")")
+      }
+    }
+    print("[Burny] voice: stopped listening")
+  }
+
+  /** Mic toggle entry point (also callable from other scripts). */
+  toggleListening(): void {
+    if (this.listening) {
+      this.stopListening()
+    } else {
+      this.startListening()
+    }
+  }
+
+  /** True while a transcription session is active. */
+  isListeningNow(): boolean {
+    return this.listening
+  }
+
+  private onTranscription(e: AsrModule.TranscriptionUpdateEvent): void {
+    if (isNull(e) || !e.isFinal) {
+      return // partials churn; commands are parsed from finals only
+    }
+    const text = e.text
+    if (isNull(text) || text.trim().length === 0) {
+      return
+    }
+    print("[Burny] voice heard (final): \"" + text + "\"")
+    this.handleFinalTranscript(text)
+  }
+
+  private onTranscriptionError(code: AsrModule.AsrStatusCode): void {
+    // The session is dead after an error: drop back to idle; the user can
+    // toggle the mic again once the cause is fixed.
+    this.listening = false
+    this.setMicLabel(LABEL_IDLE)
+    if (code === AsrModule.AsrStatusCode.Unauthenticated) {
+      print("[Burny] voice error: not signed in — sign in to Snap in "
+        + "Lens Studio (My Lenses > Login), then pinch VOICE again")
+    } else if (code === AsrModule.AsrStatusCode.NoInternet) {
+      print("[Burny] voice error: no internet — ASR streams audio, "
+        + "reconnect and pinch VOICE again")
+    } else {
+      print("[Burny] voice error: transcription failed (code " + code + ")")
+    }
+  }
+
+  private handleFinalTranscript(text: string): void {
+    const norm = text
+      .toLowerCase()
+      .replace(/[^a-z0-9 ]/g, " ")
+      .replace(/ +/g, " ")
+      .trim()
+    if (norm.length === 0) {
+      return
+    }
+    const voice = this.getVoice()
+    if (isNull(voice)) {
+      print("[Burny] voice listener: BurnyVoice not found on BurnyRoot")
+      return
+    }
+    // An explicit duration wins over a query ("eight minutes left" creates).
+    const create = this.parseCreate(norm)
+    if (create !== null) {
+      print("[Burny] voice -> create " + create.minutes + " min for "
+        + create.food + " (\""+ text + "\")")
+      voice.voiceCreate(create.minutes, create.food)
+      return
+    }
+    if (this.isQueryCommand(norm)) {
+      print("[Burny] voice -> query time left (\"" + text + "\")")
+      voice.voiceQuery()
+      return
+    }
+    print("[Burny] voice: no command in \"" + text + "\" "
+      + "(try \"eight minutes for the rice\" / \"how much is left?\")")
+  }
+
+  /** "<amount> <unit> [for [the] <food>]": "eight minutes for the rice". */
+  private parseCreate(norm: string): {minutes: number; food: string} | null {
+    const tokens = norm.split(" ")
+    for (let u = 0; u < tokens.length; u++) {
+      const unitMinutes = this.unitToMinutes(tokens[u])
+      if (unitMinutes < 0) {
+        continue
+      }
+      const amount = this.parseAmount(tokens, u)
+      if (amount === null || amount <= 0) {
+        continue
+      }
+      const totalSeconds = Math.round(amount * unitMinutes * 60)
+      if (totalSeconds < 5 || totalSeconds > 7200) {
+        continue
+      }
+      return {minutes: totalSeconds / 60, food: this.parseFood(tokens, u)}
+    }
+    return null
+  }
+
+  private unitToMinutes(token: string): number {
+    if (token === "minute" || token === "minutes" || token === "min" || token === "mins") {
+      return 1
+    }
+    if (token === "hour" || token === "hours" || token === "hr" || token === "hrs") {
+      return 60
+    }
+    if (token === "second" || token === "seconds" || token === "sec" || token === "secs") {
+      return 1 / 60
+    }
+    return -1
+  }
+
+  /** Number immediately left of the unit: digits ("8") or words ("twenty five"). */
+  private parseAmount(tokens: string[], unitIndex: number): number | null {
+    let i = unitIndex - 1
+    if (i >= 0 && /^\d+$/.test(tokens[i])) {
+      return parseInt(tokens[i], 10)
+    }
+    let value = 0
+    let count = 0
+    while (i >= 0 && count < 2) {
+      const w = NUMBER_WORDS[tokens[i]]
+      if (w === undefined) {
+        break
+      }
+      value += w
+      i--
+      count++
+    }
+    return value > 0 ? value : null
+  }
+
+  /** Food words after the unit: "for the rice" -> "rice"; none -> "timer". */
+  private parseFood(tokens: string[], unitIndex: number): string {
+    const after = tokens.slice(unitIndex + 1)
+    let i = 0
+    if (i < after.length && after[i] === "for") {
+      i++
+    }
+    if (i < after.length && (after[i] === "the" || after[i] === "my" || after[i] === "some")) {
+      i++
+    }
+    let food = after.slice(i).join(" ").trim()
+    if (food.endsWith(" please")) {
+      food = food.substring(0, food.length - " please".length).trim()
+    }
+    if (food.length === 0) {
+      return "timer"
+    }
+    return food.substring(0, Math.min(food.length, 24))
+  }
+
+  private isQueryCommand(norm: string): boolean {
+    if (norm.indexOf("how much") >= 0) {
+      return true
+    }
+    if (norm.indexOf("how many") >= 0) {
+      return true
+    }
+    if (norm.indexOf("how long") >= 0) {
+      return true
+    }
+    if (norm.indexOf("time left") >= 0) {
+      return true
+    }
+    if (norm.indexOf("remaining") >= 0) {
+      return true
+    }
+    if (norm.indexOf("status") >= 0) {
+      return true
+    }
+    if (norm.indexOf("what") >= 0 && norm.indexOf("left") >= 0) {
+      return true
+    }
+    if (norm.indexOf("check") >= 0
+      && (norm.indexOf("pot") >= 0 || norm.indexOf("timer") >= 0 || norm.indexOf("time") >= 0)) {
+      return true
+    }
+    return false
+  }
+
+  /** Wire the VoiceMic toggle button (pinch to start/stop listening). */
+  private wireMicToggle(): void {
+    const mic = findInScene("VoiceMic")
+    if (isNull(mic)) {
+      print("[Burny] voice listener: VoiceMic button not in scene "
+        + "(call startListening() to use voice)")
+      return
+    }
+    const inter = mic.getComponent(Interactable.getTypeName()) as Interactable
+    if (isNull(inter)) {
+      print("[Burny] voice listener: VoiceMic has no Interactable")
+      return
+    }
+    inter.onTriggerStart.add(() => this.toggleListening())
+    inter.onHoverEnter.add(() => {
+      mic.getTransform().setLocalScale(new vec3(1.15, 1.15, 1.15))
+    })
+    const unhover = () => {
+      mic.getTransform().setLocalScale(new vec3(1, 1, 1))
+    }
+    inter.onHoverExit.add(unhover)
+    inter.onTriggerEnd.add(unhover)
+    const col = mic.getComponent("Physics.ColliderComponent") as ColliderComponent
+    if (!isNull(col)) {
+      const box = Shape.createBoxShape()
+      box.size = new vec3(10, 5, 6)
+      col.shape = box
+    }
+    const n = mic.getChildrenCount()
+    for (let i = 0; i < n; i++) {
+      const label = mic.getChild(i).getComponent("Component.Text") as Text
+      if (!isNull(label)) {
+        this.micLabel = label
+        break
+      }
+    }
+    this.setMicLabel(LABEL_IDLE)
+  }
+
+  private setMicLabel(text: string): void {
+    if (!isNull(this.micLabel)) {
+      this.micLabel.text = text
+    }
+  }
+
+  private getVoice(): BurnyVoice | null {
+    const root = findInScene("BurnyRoot")
+    if (isNull(root)) {
+      return null
+    }
+    return root.getComponent(BurnyVoice.getTypeName()) as BurnyVoice
+  }
+}
