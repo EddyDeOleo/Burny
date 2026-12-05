@@ -11,9 +11,10 @@
 // - Pinch a finished (Done) ring -> dismiss the alert.
 
 import {Interactable} from "SpectaclesInteractionKit.lspkg/Components/Interaction/Interactable/Interactable"
-import {findChildRecursive, formatTime} from "./BurnyUtil"
+import {findChildRecursive, findInScene, formatTime} from "./BurnyUtil"
+import {BurnyTogether} from "./BurnyTogether"
 
-export type PotState = "empty" | "running" | "paused" | "done"
+export type PotState = "empty" | "running" | "paused" | "done" | "planned" | "waiting"
 
 const SEGMENTS = 48
 const RING_RADIUS = 10 // cm; ring is ~20 cm wide
@@ -32,6 +33,7 @@ const COL_RUN = new vec4(0.75, 1, 1, 1)
 const COL_WARN = new vec4(1, 0.65, 0.15, 1)
 const COL_PAUSED = new vec4(0.35, 0.5, 0.5, 1)
 const COL_HOLD = new vec4(1, 0.25, 0.2, 1)
+const COL_DIM = new vec4(0.35, 0.5, 0.5, 1) // planned/waiting: dim, not started
 
 // Session/module-level shared state (all three pots see the same values).
 let sessionCreated = false // empty hint disappears after the first timer
@@ -79,6 +81,8 @@ export class PotController extends BaseScriptComponent {
   private chimePendingT: number = 0
   private forcedDetailT: number = 0
   private dishName: string | null = null // voice food name (null = show potName)
+  private waitRemaining: number = 0 // waiting: seconds until this pot must start
+  private readyToStart: boolean = false // waiting reached zero ("Start now")
 
   private detailFade: Fade | null = null
   private chipFade: Fade | null = null
@@ -151,7 +155,13 @@ export class PotController extends BaseScriptComponent {
     hideChipsNow: boolean = true,
     dishName: string | null = null
   ): void {
-    if (this.state === "running" || this.state === "paused" || this.state === "done") {
+    if (
+      this.state === "running" ||
+      this.state === "paused" ||
+      this.state === "done" ||
+      this.state === "planned" ||
+      this.state === "waiting"
+    ) {
       return // chips never show on a non-empty pot; guard anyway
     }
     this.totalSeconds = seconds
@@ -175,6 +185,93 @@ export class PotController extends BaseScriptComponent {
       this.showDetail()
     }
     print("[Burny] " + this.potName + " timer started: " + label + " (" + seconds + "s)")
+  }
+
+  /**
+   * Together mode: plan a timer without starting it. The ring shows dim with
+   * the name + planned duration until START ALL schedules it.
+   */
+  planTimer(seconds: number, label: string, hideChipsNow: boolean = true): void {
+    if (this.state !== "empty") {
+      return
+    }
+    this.totalSeconds = seconds
+    this.remainingSeconds = seconds
+    this.state = "planned"
+    this.waitRemaining = 0
+    this.readyToStart = false
+    this.lastPrintedSecond = -1
+    // sessionCreated stays false: planning is not a running timer.
+    this.setRingVisible(true)
+    this.refreshProgress()
+    if (hideChipsNow) {
+      this.hideChips(true)
+    }
+    this.updateDetailText()
+    if (this.gazed) {
+      this.showDetail()
+    }
+    print("[Burny] " + this.potName + " planned: " + label + " (" + seconds + "s)")
+  }
+
+  /** START ALL: the longest planned timer starts now. */
+  startPlannedNow(): boolean {
+    if (this.state !== "planned") {
+      return false
+    }
+    this.state = "running"
+    this.remainingSeconds = this.totalSeconds
+    this.lastPrintedSecond = -1
+    this.refreshProgress()
+    this.updateDetailText()
+    print("[Burny] " + this.potName + " started from plan (" + this.totalSeconds + "s)")
+    return true
+  }
+
+  /** START ALL: shorter planned timers wait their stagger, then prompt "Start now". */
+  enterWaiting(waitSeconds: number): boolean {
+    if (this.state !== "planned") {
+      return false
+    }
+    this.state = "waiting"
+    this.waitRemaining = Math.max(0, waitSeconds)
+    this.readyToStart = false
+    this.lastPrintedSecond = -1
+    this.updateDetailText()
+    print("[Burny] " + this.potName + " waiting " + waitSeconds + "s to start")
+    return true
+  }
+
+  /** "Start now" pinch: begin a waiting timer. Never called automatically. */
+  startWaitingTimer(): boolean {
+    if (this.state !== "waiting") {
+      return false
+    }
+    this.state = "running"
+    this.remainingSeconds = this.totalSeconds
+    this.waitRemaining = 0
+    this.readyToStart = false
+    this.lastPrintedSecond = -1
+    this.refreshProgress()
+    this.updateDetailText()
+    print("[Burny] " + this.potName + " started after wait (" + this.totalSeconds + "s)")
+    return true
+  }
+
+  getTotalSeconds(): number {
+    return this.totalSeconds
+  }
+
+  getWaitRemaining(): number {
+    return this.waitRemaining
+  }
+
+  /** Test entry: jump a waiting countdown (same ready path as natural expiry). */
+  debugSetWait(seconds: number): void {
+    if (this.state !== "waiting") {
+      return
+    }
+    this.waitRemaining = Math.max(0, seconds)
   }
 
   /** Called by BurnyGaze after 0.3 s dwell / 1.5 s lookaway. */
@@ -301,8 +398,22 @@ export class PotController extends BaseScriptComponent {
     if (this.state !== "empty") {
       return
     }
+    const together = this.getTogether()
+    if (!isNull(together) && together.isTogetherOn()) {
+      // Defer the chip hide to trigger end (see wireChips note).
+      this.planTimer(seconds, this.potName + " " + label, false)
+      return
+    }
     // Defer the chip hide to trigger end (see wireChips note).
     this.createTimer(seconds, this.potName + " " + label, false)
+  }
+
+  private getTogether(): BurnyTogether | null {
+    const root = findInScene("BurnyRoot")
+    if (isNull(root)) {
+      return null
+    }
+    return root.getComponent(BurnyTogether.getTypeName()) as BurnyTogether
   }
 
   private wireRing(): void {
@@ -324,7 +435,16 @@ export class PotController extends BaseScriptComponent {
       this.dismissAlert()
       return
     }
-    if (this.state === "running" || this.state === "paused") {
+    if (this.state === "waiting" && this.readyToStart) {
+      this.startWaitingTimer() // "Start now" pinch: begin the timer, never auto
+      return
+    }
+    if (
+      this.state === "running" ||
+      this.state === "paused" ||
+      this.state === "planned" ||
+      this.state === "waiting"
+    ) {
       this.holding = true
       this.holdT = 0
     }
@@ -374,13 +494,20 @@ export class PotController extends BaseScriptComponent {
 
   /** Cancel a running/paused timer (pinch-hold / voice "cancel"). False if none. */
   cancelTimer(): boolean {
-    if (this.state !== "running" && this.state !== "paused") {
+    if (
+      this.state !== "running" &&
+      this.state !== "paused" &&
+      this.state !== "planned" &&
+      this.state !== "waiting"
+    ) {
       return false
     }
     this.state = "empty"
     this.totalSeconds = 0
     this.remainingSeconds = 0
     this.dishName = null
+    this.waitRemaining = 0
+    this.readyToStart = false
     this.holding = false
     this.holdT = 0
     this.animatingOut = true
@@ -419,11 +546,19 @@ export class PotController extends BaseScriptComponent {
       } else {
         this.refreshProgress()
       }
+    } else if (this.state === "waiting") {
+      this.updateWaiting(dt)
     } else if (this.state === "done") {
       this.updateAlert(dt)
     }
     // Pinch-hold tracking (quick pinch < 1 s never cancels).
-    if (this.holding && (this.state === "running" || this.state === "paused")) {
+    if (
+      this.holding &&
+      (this.state === "running" ||
+        this.state === "paused" ||
+        this.state === "planned" ||
+        this.state === "waiting")
+    ) {
       this.holdT += dt
       if (this.holdT >= HOLD_TO_CANCEL) {
         this.cancelTimer()
@@ -476,13 +611,26 @@ export class PotController extends BaseScriptComponent {
       this.ringMaterial.mainPass.baseColor = new vec4(0.4 + 0.6 * k, 1, 0.5 + 0.5 * k, 1)
       return
     }
+    if (this.state === "waiting" && this.readyToStart) {
+      const k = 0.5 + 0.5 * Math.sin(getTime() * Math.PI * 2 * 2)
+      this.ringMaterial.mainPass.baseColor = new vec4(0.4 + 0.6 * k, 1, 0.5 + 0.5 * k, 1)
+      return
+    }
     let c: vec4 = COL_RUN
     if (this.state === "paused") {
       c = COL_PAUSED
     } else if (this.state === "running" && this.remainingSeconds <= WARN_SECONDS) {
       c = COL_WARN
+    } else if (this.state === "planned" || this.state === "waiting") {
+      c = COL_DIM
     }
-    if (this.holding && (this.state === "running" || this.state === "paused")) {
+    if (
+      this.holding &&
+      (this.state === "running" ||
+        this.state === "paused" ||
+        this.state === "planned" ||
+        this.state === "waiting")
+    ) {
       // Visible hold-progress feedback: ring shifts toward red as the hold fills.
       const f = Math.min(1, this.holdT / HOLD_TO_CANCEL) * 0.85
       c = new vec4(
@@ -548,6 +696,27 @@ export class PotController extends BaseScriptComponent {
     print("[Burny] " + this.potName + " DONE")
   }
 
+  /** Waiting countdown: at zero the pot flashes + chimes "Start now" (no auto-start). */
+  private updateWaiting(dt: number): void {
+    if (this.readyToStart) {
+      return
+    }
+    this.waitRemaining -= dt
+    if (this.waitRemaining <= 0) {
+      this.waitRemaining = 0
+      this.readyToStart = true
+      this.updateDetailText()
+      this.tryPlayChime()
+      print("[Burny] " + this.potName + " ready to start")
+      return
+    }
+    const whole = Math.ceil(this.waitRemaining)
+    if (whole !== this.lastPrintedSecond) {
+      this.lastPrintedSecond = whole
+      this.updateDetailText()
+    }
+  }
+
   private updateAlert(dt: number): void {
     this.alertT += dt
     if (this.alertT < ALERT_REPEAT_WINDOW) {
@@ -592,6 +761,12 @@ export class PotController extends BaseScriptComponent {
       this.detailText.text = name + " Paused " + formatTime(this.remainingSeconds)
     } else if (this.state === "done") {
       this.detailText.text = name + " Done"
+    } else if (this.state === "planned") {
+      this.detailText.text = name + " " + formatTime(this.totalSeconds)
+    } else if (this.state === "waiting") {
+      this.detailText.text = this.readyToStart
+        ? "Start now"
+        : "Start in " + formatTime(this.waitRemaining)
     }
   }
 

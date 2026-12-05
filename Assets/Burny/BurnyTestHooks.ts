@@ -18,6 +18,19 @@ export class BurnyTestHooks extends BaseScriptComponent {
     return isNull(pot) ? -1 : pot.getRemaining()
   }
 
+  getWaitRemaining(potIndex: number): number {
+    const pot = this.getPot(potIndex)
+    return isNull(pot) ? -1 : pot.getWaitRemaining()
+  }
+
+  /** Jump a waiting countdown (same ready path as natural expiry). */
+  setWait(potIndex: number, seconds: number): void {
+    const pot = this.getPot(potIndex)
+    if (!isNull(pot)) {
+      pot.debugSetWait(seconds)
+    }
+  }
+
   getGazed(): number {
     const gaze = this.getGaze()
     return isNull(gaze) ? -99 : gaze.gazedIndex

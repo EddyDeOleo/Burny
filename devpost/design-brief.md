@@ -54,6 +54,15 @@ Each one can be checked in Lens Studio's preview.
 4. The alert lands on the right pot. Using the dimmer "TEST 15s" chip on pot A and a longer timer on pot B, I look at pot B when A finishes: A's ring flashes and plays a sound while still inside central view, the last 10 s change color before that, and pinching A's finished ring dismisses it without affecting B.
 5. It feels like AR, not a web page. Everything is anchored to the pots in the world: when I move the preview camera, rings and chips stay on their pots at real size (rings ~20 cm), nothing sits at the edges. The empty hint ("Pinch a time" in preview) shows only on a gazed empty pot and disappears after my first timer. Chips never appear on a pot that already has a timer.
 
+## Finish Together
+I'm cooking three dishes that take different times and I want them all ready at the same moment, so I plan the timers first and start them staggered.
+- A "TOGETHER" toggle chip sits near the VOICE button. While it is on, pinching a duration chip on an empty gazed pot does not start anything: it creates a PLANNED ring on that pot — dim, showing the name ("Rice") or "Pot N" plus the planned duration, not running. Chip rules stay exactly as now (one chip row at a time, only on gazed empty pots).
+- A "START ALL" chip appears only when 2+ pots are planned. Pinching it starts the longest planned timer right away. Every other planned pot enters a WAITING state: dim ring, and the gazed pot's detail label counts down "Start in M:SS" to the moment its own timer must start so everything finishes together.
+- When a waiting pot reaches zero, its ring flashes and a short spatial chime comes from THAT pot, and its label says "Start now". I pinch that ring to start its timer (a normal running timer from there). It never starts by itself.
+- Pinch-and-hold cancel and voice cancel work on planned and waiting rings too, same ~1 s hold.
+- Everything stays world-anchored on its pot, light and high-contrast, nothing head-locked. Voice "start all" / "finish together" runs the same START ALL action (default).
+- Done criterion 6: with TOGETHER on I plan 2, 5 and 8 minutes on the three pots (dim idle rings, START ALL appears), pinch START ALL, and the 8-minute pot runs while the others show "Start in …" counting down; each waiting pot flashes, chimes from its own position and says "Start now" at its moment, and pinching its ring starts it. Cancelling a waiting ring with a hold clears just that pot.
+
 ## Out of scope
 - Not a mascot or virtual pet.
 - Not a recipe app.

@@ -22,6 +22,26 @@ export class BurnyLeafInteractor extends DefaultLeafInteractor {
     await sleep(300)
   }
 
+  /** Pinch the TOGETHER mode toggle. */
+  async tapTogether(): Promise<void> {
+    const found = findInteractablesByName("TogetherToggle", undefined, true)
+    if (found.length === 0) {
+      throw new Error("TogetherToggle not found or not enabled")
+    }
+    await this.trigger(found[0])
+    await sleep(300)
+  }
+
+  /** Pinch START ALL (visible at 2+ planned pots). */
+  async tapStartAll(): Promise<void> {
+    const found = findInteractablesByName("StartAll", undefined, true)
+    if (found.length === 0) {
+      throw new Error("StartAll not found or not enabled")
+    }
+    await this.trigger(found[0])
+    await sleep(300)
+  }
+
   /** Pinch a pot's countdown ring (quick pinch). */
   async tapRing(potIndex: number): Promise<void> {
     const name = "Pot" + (potIndex + 1) + " Ring"

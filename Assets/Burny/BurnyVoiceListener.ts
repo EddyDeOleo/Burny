@@ -5,8 +5,8 @@
 //   builds fresh transcription options, so one session owns one options
 //   object (this also lets LEAF's LeafVoiceInteractor capture sessions).
 // - Final transcripts only are parsed into the existing BurnyVoice methods
-//   (create / query / pause / resume / cancel / dismiss) — the same shared
-//   entries the pinch gestures use.
+//   (create / query / pause / resume / cancel / dismiss / start-all) — the
+//   same shared entries the pinch gestures use.
 // - Pinch chips are untouched and remain the fallback input path.
 // - Safe when ASR is unavailable (not signed in, no mic, no internet): every
 //   failure is a log line and the toggle flips back to idle. LEAF scenarios
@@ -196,8 +196,10 @@ export class BurnyVoiceListener extends BaseScriptComponent {
         voice.voiceResume(control.target)
       } else if (control.action === "cancel") {
         voice.voiceCancel(control.target)
-      } else {
+      } else if (control.action === "dismiss") {
         voice.voiceDismiss(control.target)
+      } else {
+        voice.voiceStartAll()
       }
       return
     }
@@ -225,10 +227,13 @@ export class BurnyVoiceListener extends BaseScriptComponent {
    */
   private parseControl(
     norm: string
-  ): {action: "pause" | "resume" | "cancel" | "dismiss", target: VoiceTarget} | null {
+  ): {action: "pause" | "resume" | "cancel" | "dismiss" | "startAll", target: VoiceTarget} | null {
+    if (norm.indexOf("start all") >= 0 || norm.indexOf("finish together") >= 0) {
+      return {action: "startAll", target: {kind: "gazed"}}
+    }
     const tokens = norm.split(" ")
     const has = (w: string): boolean => tokens.indexOf(w) >= 0
-    let action: "pause" | "resume" | "cancel" | "dismiss" | null = null
+    let action: "pause" | "resume" | "cancel" | "dismiss" | "startAll" | null = null
     let verbs: string[] = []
     if (has("cancel") || has("remove") || (has("turn") && has("off"))) {
       action = "cancel"

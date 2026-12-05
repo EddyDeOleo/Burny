@@ -4,6 +4,7 @@
 
 import {PotController} from "./PotController"
 import {BurnyGaze} from "./BurnyGaze"
+import {BurnyTogether} from "./BurnyTogether"
 import {findInScene} from "./BurnyUtil"
 
 /** Parsed target reference from a voice command (see BurnyVoiceListener). */
@@ -124,6 +125,20 @@ export class BurnyVoice extends BaseScriptComponent {
     } else {
       print("[Burny] voice: no finished alert on " + label)
     }
+  }
+
+  /** "start all" / "finish together": run the START ALL scheduling action. */
+  voiceStartAll(): void {
+    const root = findInScene("BurnyRoot")
+    if (isNull(root)) {
+      return
+    }
+    const together = root.getComponent(BurnyTogether.getTypeName()) as BurnyTogether
+    if (isNull(together)) {
+      print("[Burny] voice: together mode not found")
+      return
+    }
+    together.startAll()
   }
 
   /**
