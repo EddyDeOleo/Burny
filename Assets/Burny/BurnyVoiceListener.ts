@@ -19,6 +19,10 @@ import {findInScene} from "./BurnyUtil"
 const SILENCE_UNTIL_FINAL_MS = 800
 const LABEL_IDLE = "VOICE"
 const LABEL_LISTENING = "LISTENING"
+const HINT_TEXT = "Didn't catch that"
+const HINT_SECONDS = 2.2
+const HINT_FADE = 0.5
+const HINT_SIZE = 30 // smaller so the 17-char hint fits the VOICE chip
 
 const NUMBER_WORDS: {[word: string]: number} = {
   zero: 0,
@@ -59,6 +63,8 @@ export class BurnyVoiceListener extends BaseScriptComponent {
   private asrModule: AsrModule | null = null
   private listening: boolean = false
   private micLabel: Text | null = null
+  private hintUntil: number = 0
+  private labelSize: number = 48
 
   onAwake(): void {
     try {
@@ -68,6 +74,7 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     }
     this.createEvent("OnStartEvent").bind(() => this.onStartLocal())
     this.createEvent("OnDestroyEvent").bind(() => this.onDestroyLocal())
+    this.createEvent("UpdateEvent").bind(() => this.onUpdateLocal())
   }
 
   private onStartLocal(): void {
@@ -190,16 +197,20 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     const control = this.parseControl(norm)
     if (control !== null) {
       print("[Burny] voice -> " + control.action + " (\"" + text + "\")")
+      let ok = true
       if (control.action === "pause") {
-        voice.voicePause(control.target)
+        ok = voice.voicePause(control.target)
       } else if (control.action === "resume") {
-        voice.voiceResume(control.target)
+        ok = voice.voiceResume(control.target)
       } else if (control.action === "cancel") {
-        voice.voiceCancel(control.target)
+        ok = voice.voiceCancel(control.target)
       } else if (control.action === "dismiss") {
-        voice.voiceDismiss(control.target)
+        ok = voice.voiceDismiss(control.target)
       } else {
-        voice.voiceStartAll()
+        ok = voice.voiceStartAll()
+      }
+      if (!ok) {
+        this.showVoiceHint()
       }
       return
     }
@@ -208,16 +219,21 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     if (create !== null) {
       print("[Burny] voice -> create " + create.minutes + " min for "
         + create.food + " (\""+ text + "\")")
-      voice.voiceCreate(create.minutes, create.food)
+      if (!voice.voiceCreate(create.minutes, create.food)) {
+        this.showVoiceHint()
+      }
       return
     }
     if (this.isQueryCommand(norm)) {
       print("[Burny] voice -> query time left (\"" + text + "\")")
-      voice.voiceQuery()
+      if (!voice.voiceQuery()) {
+        this.showVoiceHint()
+      }
       return
     }
     print("[Burny] voice: no command in \"" + text + "\" "
       + "(try \"eight minutes for the rice\" / \"how much is left?\")")
+    this.showVoiceHint()
   }
 
   /**
@@ -420,6 +436,7 @@ export class BurnyVoiceListener extends BaseScriptComponent {
       const label = mic.getChild(i).getComponent("Component.Text") as Text
       if (!isNull(label)) {
         this.micLabel = label
+        this.labelSize = label.size
         break
       }
     }
@@ -427,8 +444,45 @@ export class BurnyVoiceListener extends BaseScriptComponent {
   }
 
   private setMicLabel(text: string): void {
-    if (!isNull(this.micLabel)) {
-      this.micLabel.text = text
+    this.hintUntil = 0
+    if (isNull(this.micLabel)) {
+      return
+    }
+    this.micLabel.text = text
+    this.micLabel.size = this.labelSize
+    this.setLabelAlpha(1)
+  }
+
+  /** Brief "Didn't catch that" on the VOICE chip; fades back by itself. */
+  private showVoiceHint(): void {
+    if (isNull(this.micLabel)) {
+      return
+    }
+    this.micLabel.text = HINT_TEXT
+    this.micLabel.size = HINT_SIZE
+    this.setLabelAlpha(1)
+    this.hintUntil = getTime() + HINT_SECONDS
+  }
+
+  private setLabelAlpha(a: number): void {
+    if (isNull(this.micLabel)) {
+      return
+    }
+    this.micLabel.textFill.color = new vec4(1, 1, 1, a)
+  }
+
+  private onUpdateLocal(): void {
+    if (this.hintUntil <= 0 || isNull(this.micLabel)) {
+      return
+    }
+    const left = this.hintUntil - getTime()
+    if (left <= 0) {
+      this.hintUntil = 0
+      this.setMicLabel(this.listening ? LABEL_LISTENING : LABEL_IDLE)
+      return
+    }
+    if (left < HINT_FADE) {
+      this.setLabelAlpha(Math.max(0, left / HINT_FADE))
     }
   }
 

@@ -15,89 +15,111 @@ export type VoiceTarget =
 
 @component
 export class BurnyVoice extends BaseScriptComponent {
-  /** "Eight minutes for the rice": create a timer on the gazed pot. */
-  voiceCreate(minutes: number, foodName: string): void {
+  /**
+   * "Eight minutes for the rice": create a timer on the gazed pot.
+   * Returns false when no pot matched (the listener shows a hint).
+   */
+  voiceCreate(minutes: number, foodName: string): boolean {
     const gaze = this.getGaze()
     const target = isNull(gaze) ? 0 : gaze.gazedIndex >= 0 ? gaze.gazedIndex : 0
     const pot = this.getPot(target)
     if (isNull(pot)) {
-      return
+      return false
     }
     const dish = foodName.trim()
     const spoken = dish === "" ? "timer" : dish
     pot.createTimer(minutes * 60, spoken, true, dish === "" ? null : dish)
     print("[Burny] voice: created " + minutes + " min for " + spoken + " on Pot " + (target + 1))
+    return true
   }
 
-  /** "How much is left?": force the detail label ~4 s on the gazed pot. */
-  voiceQuery(): void {
+  /**
+   * "How much is left?": force the detail label ~4 s on the gazed pot.
+   * Returns false when no gazed timer matched (the listener shows a hint).
+   */
+  voiceQuery(): boolean {
     const gaze = this.getGaze()
     if (isNull(gaze) || gaze.gazedIndex < 0) {
       print("[Burny] voice: how much is left? (no gazed pot)")
-      return
+      return false
     }
     const pot = this.getPot(gaze.gazedIndex)
     if (isNull(pot)) {
-      return
+      return false
     }
     pot.showDetailForced(4)
     print("[Burny] voice: detail forced 4s on Pot " + (gaze.gazedIndex + 1))
+    return pot.getState() !== "empty"
   }
 
-  /** "pause [the rice / pot two]": pause a running timer. */
-  voicePause(target: VoiceTarget): void {
+  /**
+   * "pause [the rice / pot two]": pause a running timer.
+   * Returns false when no timer matched (the listener shows a hint).
+   */
+  voicePause(target: VoiceTarget): boolean {
     const index = this.resolveTarget(target)
     if (index < 0) {
-      return
+      return false
     }
     const pot = this.getPot(index)
     if (isNull(pot)) {
-      return
+      return false
     }
     const label = this.potLabel(pot, index)
+    const hasTimer = pot.getState() !== "empty"
     if (pot.pauseTimer()) {
       print("[Burny] voice: paused " + label)
     } else {
       print("[Burny] voice: nothing to pause (" + label + " is " + pot.getState() + ")")
     }
+    return hasTimer
   }
 
-  /** "resume [the rice / pot two]": resume a paused timer. */
-  voiceResume(target: VoiceTarget): void {
+  /**
+   * "resume [the rice / pot two]": resume a paused timer.
+   * Returns false when no timer matched (the listener shows a hint).
+   */
+  voiceResume(target: VoiceTarget): boolean {
     const index = this.resolveTarget(target)
     if (index < 0) {
-      return
+      return false
     }
     const pot = this.getPot(index)
     if (isNull(pot)) {
-      return
+      return false
     }
     const label = this.potLabel(pot, index)
+    const hasTimer = pot.getState() !== "empty"
     if (pot.resumeTimer()) {
       print("[Burny] voice: resumed " + label)
     } else {
       print("[Burny] voice: nothing to resume (" + label + " is " + pot.getState() + ")")
     }
+    return hasTimer
   }
 
-  /** "cancel [the rice / pot two]": cancel a timer. Needs an explicit target. */
-  voiceCancel(target: VoiceTarget): void {
+  /**
+   * "cancel [the rice / pot two]": cancel a timer. Needs an explicit target.
+   * Returns false when no timer matched (the listener shows a hint).
+   */
+  voiceCancel(target: VoiceTarget): boolean {
     if (target.kind === "gazed") {
       // Destructive: a bare "cancel" never fires, even while gazing, so a
       // mis-heard word can't nuke a timer. The speaker must name one.
       print("[Burny] voice: say which timer to cancel "
         + "(\"cancel the rice\" / \"cancel pot two\")")
-      return
+      return false
     }
     const index = this.resolveTarget(target)
     if (index < 0) {
-      return
+      return false
     }
     const pot = this.getPot(index)
     if (isNull(pot)) {
-      return
+      return false
     }
     const label = this.potLabel(pot, index)
+    const hasTimer = pot.getState() !== "empty"
     if (pot.cancelTimer()) {
       print("[Burny] voice: cancelled " + label)
     } else if (pot.getState() === "done") {
@@ -105,19 +127,24 @@ export class BurnyVoice extends BaseScriptComponent {
     } else {
       print("[Burny] voice: nothing to cancel on " + label)
     }
+    return hasTimer
   }
 
-  /** "dismiss/stop [the rice / pot two]": clear a finished (ringing) alert. */
-  voiceDismiss(target: VoiceTarget): void {
+  /**
+   * "dismiss/stop [the rice / pot two]": clear a finished (ringing) alert.
+   * Returns false when no timer matched (the listener shows a hint).
+   */
+  voiceDismiss(target: VoiceTarget): boolean {
     const index = this.resolveTarget(target)
     if (index < 0) {
-      return
+      return false
     }
     const pot = this.getPot(index)
     if (isNull(pot)) {
-      return
+      return false
     }
     const label = this.potLabel(pot, index)
+    const hasTimer = pot.getState() !== "empty"
     if (pot.dismissAlert()) {
       print("[Burny] voice: dismissed " + label)
     } else if (pot.getState() === "running" || pot.getState() === "paused") {
@@ -125,20 +152,25 @@ export class BurnyVoice extends BaseScriptComponent {
     } else {
       print("[Burny] voice: no finished alert on " + label)
     }
+    return hasTimer
   }
 
-  /** "start all" / "finish together": run the START ALL scheduling action. */
-  voiceStartAll(): void {
+  /**
+   * "start all" / "finish together": run the START ALL scheduling action.
+   * Returns false only when together mode is missing (listener shows a hint).
+   */
+  voiceStartAll(): boolean {
     const root = findInScene("BurnyRoot")
     if (isNull(root)) {
-      return
+      return false
     }
     const together = root.getComponent(BurnyTogether.getTypeName()) as BurnyTogether
     if (isNull(together)) {
       print("[Burny] voice: together mode not found")
-      return
+      return false
     }
     together.startAll()
+    return true
   }
 
   /**

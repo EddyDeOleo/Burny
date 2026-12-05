@@ -28,6 +28,7 @@ const ALERT_REPEAT_WINDOW = 15 // chime repeats gently up to ~15 s
 const ALERT_REPEAT_EVERY = 2.5
 const CHIME_OVERLAP_GAP = 0.8 // second chime delayed if overlapping
 const FADE_OUT_TIME = 0.25
+const HAT_HOP_TIME = 0.6 // finish hop on the chef-hat icon
 
 const COL_RUN = new vec4(0.75, 1, 1, 1)
 const COL_WARN = new vec4(1, 0.65, 0.15, 1)
@@ -83,6 +84,10 @@ export class PotController extends BaseScriptComponent {
   private dishName: string | null = null // voice food name (null = show potName)
   private waitRemaining: number = 0 // waiting: seconds until this pot must start
   private readyToStart: boolean = false // waiting reached zero ("Start now")
+  private hatObj: SceneObject | null = null
+  private hatBase: vec3 = new vec3(0, 45, 0)
+  private hatHopping: boolean = false
+  private hatHopT: number = 0
 
   private detailFade: Fade | null = null
   private chipFade: Fade | null = null
@@ -111,6 +116,11 @@ export class PotController extends BaseScriptComponent {
     }
     if (!isNull(chimeObj)) {
       this.chimeAudio = chimeObj.getComponent("Component.AudioComponent") as AudioComponent
+    }
+    this.hatObj = findChildRecursive(this.sceneObject, "Hat" + (this.potIndex + 1))
+    if (!isNull(this.hatObj)) {
+      this.hatBase = this.hatObj.getTransform().getLocalPosition()
+      this.hatObj.enabled = false // shown only while running (or mid-hop)
     }
     if (!isNull(this.ringPivot)) {
       this.ringInteractable = this.ringPivot.getComponent(
@@ -583,6 +593,7 @@ export class PotController extends BaseScriptComponent {
     }
     this.refreshColor()
     this.refreshScale(dt)
+    this.updateHat(dt)
     this.refreshFade(this.detailFade, dt)
     this.refreshFade(this.chipFade, dt)
     this.refreshFade(this.hintFade, dt)
@@ -688,6 +699,11 @@ export class PotController extends BaseScriptComponent {
     this.pulseT = 0
     this.alertT = 0
     this.chimeRepeatT = 0
+    if (!isNull(this.hatObj)) {
+      this.hatObj.enabled = true
+      this.hatHopping = true
+      this.hatHopT = 0
+    }
     for (const seg of this.progressSegs) {
       seg.enabled = true
     }
@@ -715,6 +731,43 @@ export class PotController extends BaseScriptComponent {
       this.lastPrintedSecond = whole
       this.updateDetailText()
     }
+  }
+
+  /**
+   * Chef-hat icon: visible only while running (wobbles in the last 10 s).
+   * On finish it hops once, then hides. Position-only motion so it never
+   * fights the hat's Billboard rotation.
+   */
+  private updateHat(dt: number): void {
+    if (isNull(this.hatObj)) {
+      return
+    }
+    const t = this.hatObj.getTransform()
+    if (this.hatHopping) {
+      this.hatHopT += dt
+      const f = Math.min(1, this.hatHopT / HAT_HOP_TIME)
+      const k = Math.sin(f * Math.PI)
+      t.setLocalPosition(
+        new vec3(this.hatBase.x + k * 1.5, this.hatBase.y + k * 3, this.hatBase.z)
+      )
+      if (f >= 1) {
+        this.hatHopping = false
+        t.setLocalPosition(this.hatBase)
+        this.hatObj.enabled = false
+      }
+      return
+    }
+    if (this.state === "running") {
+      this.hatObj.enabled = true
+      if (this.remainingSeconds <= WARN_SECONDS) {
+        const sway = Math.sin(getTime() * Math.PI * 2 * 2) * 0.5
+        t.setLocalPosition(new vec3(this.hatBase.x + sway, this.hatBase.y, this.hatBase.z))
+      } else {
+        t.setLocalPosition(this.hatBase)
+      }
+      return
+    }
+    this.hatObj.enabled = false
   }
 
   private updateAlert(dt: number): void {

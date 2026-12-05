@@ -9907,6 +9907,157 @@
       ]
     },
     {
+      "id": "10a5ca2b-8bbd-46c5-96be-901acd1651f5",
+      "name": "Hat1",
+      "enabled": true,
+      "parentId": "443f393e-8496-4808-ba51-4b1b0331ecc9",
+      "transform": {
+        "position": [
+          0,
+          45,
+          0
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "scale": [
+          6,
+          1,
+          6
+        ]
+      },
+      "layers": 1,
+      "components": [
+        {
+          "id": "a2d509e8-e1ec-48c2-baf9-2fe46152e8e4",
+          "type": "RenderMeshVisual",
+          "name": "Render Mesh Visual",
+          "enabled": true,
+          "properties": {
+            "mesh": "@asset:Plane.mesh",
+            "blendShapesEnabled": true,
+            "blendNormals": false,
+            "materials.0": "@asset:Burny/BurnyHat.mat",
+            "mainMaterial": "@asset:Burny/BurnyHat.mat",
+            "stretchMode": {
+              "value": "Stretch",
+              "type": "enum",
+              "enumType": "Editor.Components.StretchMode",
+              "options": [
+                "Fill",
+                "Fit",
+                "Stretch",
+                "FitHeight",
+                "FitWidth",
+                "FillAndCut"
+              ]
+            },
+            "verticalAlignment": {
+              "value": "Center",
+              "type": "enum",
+              "enumType": "Editor.Alignment.Vertical",
+              "options": [
+                "Bottom",
+                "Center",
+                "Top"
+              ]
+            },
+            "horizontalAlignment": {
+              "value": "Center",
+              "type": "enum",
+              "enumType": "Editor.Alignment.Horizontal",
+              "options": [
+                "Left",
+                "Center",
+                "Right"
+              ]
+            },
+            "meshShadowMode": {
+              "value": "None",
+              "type": "enum",
+              "enumType": "Editor.Components.MeshShadowMode",
+              "options": [
+                "None",
+                "Caster",
+                "Receiver"
+              ]
+            },
+            "shadowColor": {
+              "x": 1,
+              "y": 1,
+              "z": 1,
+              "w": 1
+            },
+            "shadowDensity": 1,
+            "renderOrder": 0,
+            "name": "Render Mesh Visual",
+            "enabled": true,
+            "sceneObject": "@sceneObject:Hat1",
+            "isPrefabInstanceRoot": false,
+            "hasPrefabChanges": false,
+            "id": "a2d509e8-e1ec-48c2-baf9-2fe46152e8e4",
+            "type": "RenderMeshVisual"
+          }
+        },
+        {
+          "id": "5a3c1bb4-fe03-4d6c-87d8-5dc3ab20661e",
+          "type": "ScriptComponent",
+          "name": "Billboard",
+          "enabled": true,
+          "properties": {
+            "_axisEasing": {
+              "isScriptInput": true,
+              "value": "{x: 1, y: 1, z: 1}",
+              "type": "vec3",
+              "uiInfo": "{\"label\":\"Axis Easing\", \"hint\":\"Controls how fast the object rotates around each axis to follow camera movement. Configurable per axis (X,Y,Z) where higher values (1.0) create instant following, while lower values (0.1) create a delayed, smoother follow effect.\"}",
+              "defaultValue": "{1,1,1}"
+            },
+            "_axisBufferDegrees": {
+              "isScriptInput": true,
+              "value": "{x: 0, y: 0, z: 0}",
+              "type": "vec3",
+              "uiInfo": "{\"label\":\"Axis Buffer Degrees\", \"hint\":\"Defines a threshold in degrees before rotation is applied for each axis. The object only rotates when the angle between its orientation and the camera exceeds this buffer, preventing small unwanted movements. Larger values create more stable objects that rotate less frequently.\"}",
+              "defaultValue": "{0,0,0}"
+            },
+            "_xAxisEnabled": {
+              "isScriptInput": true,
+              "value": false,
+              "type": "bool",
+              "uiInfo": "{\"label\":\"X Axis Enabled\", \"hint\":\"Enables pitch rotation of the object to face the camera. When enabled, the object rotates around its X-axis to maintain camera orientation.\"}"
+            },
+            "_yAxisEnabled": {
+              "isScriptInput": true,
+              "value": true,
+              "type": "bool",
+              "uiInfo": "{\"label\":\"Y Axis Enabled\", \"hint\":\"Enables yaw rotation of the object to face the camera. When enabled, the object rotates around its Y-axis to track camera position.\"}",
+              "defaultValue": "true"
+            },
+            "_zAxisEnabled": {
+              "isScriptInput": true,
+              "value": false,
+              "type": "bool",
+              "uiInfo": "{\"label\":\"Z Axis Enabled\", \"hint\":\"Enables roll rotation of the object to align with camera orientation. When enabled, the object rotates around its Z-axis to match camera's up direction.\"}"
+            },
+            "scriptAsset": "@asset:Packages/SpectaclesInteractionKit.lspkg/Components/Interaction/Billboard/Billboard.ts",
+            "inputNames.0": "_axisBufferDegrees",
+            "inputNames.1": "_axisEasing",
+            "inputNames.2": "_xAxisEnabled",
+            "inputNames.3": "_yAxisEnabled",
+            "inputNames.4": "_zAxisEnabled",
+            "name": "Billboard",
+            "enabled": true,
+            "sceneObject": "@sceneObject:Hat1",
+            "isPrefabInstanceRoot": false,
+            "hasPrefabChanges": false,
+            "id": "5a3c1bb4-fe03-4d6c-87d8-5dc3ab20661e",
+            "type": "ScriptComponent"
+          }
+        }
+      ]
+    },
+    {
       "id": "6ce87f09-b7cc-4202-89db-f5c74e910ed3",
       "name": "Pot2",
       "enabled": true,
@@ -14052,6 +14203,157 @@
       ]
     },
     {
+      "id": "902d3d53-f896-46a1-8b00-cd82935e7da3",
+      "name": "Hat2",
+      "enabled": true,
+      "parentId": "6ce87f09-b7cc-4202-89db-f5c74e910ed3",
+      "transform": {
+        "position": [
+          0,
+          45,
+          0
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "scale": [
+          6,
+          1,
+          6
+        ]
+      },
+      "layers": 1,
+      "components": [
+        {
+          "id": "bcd2cb3c-c8ff-4264-8e69-9487a5a0f991",
+          "type": "RenderMeshVisual",
+          "name": "Render Mesh Visual",
+          "enabled": true,
+          "properties": {
+            "mesh": "@asset:Plane.mesh",
+            "blendShapesEnabled": true,
+            "blendNormals": false,
+            "materials.0": "@asset:Burny/BurnyHat.mat",
+            "mainMaterial": "@asset:Burny/BurnyHat.mat",
+            "stretchMode": {
+              "value": "Stretch",
+              "type": "enum",
+              "enumType": "Editor.Components.StretchMode",
+              "options": [
+                "Fill",
+                "Fit",
+                "Stretch",
+                "FitHeight",
+                "FitWidth",
+                "FillAndCut"
+              ]
+            },
+            "verticalAlignment": {
+              "value": "Center",
+              "type": "enum",
+              "enumType": "Editor.Alignment.Vertical",
+              "options": [
+                "Bottom",
+                "Center",
+                "Top"
+              ]
+            },
+            "horizontalAlignment": {
+              "value": "Center",
+              "type": "enum",
+              "enumType": "Editor.Alignment.Horizontal",
+              "options": [
+                "Left",
+                "Center",
+                "Right"
+              ]
+            },
+            "meshShadowMode": {
+              "value": "None",
+              "type": "enum",
+              "enumType": "Editor.Components.MeshShadowMode",
+              "options": [
+                "None",
+                "Caster",
+                "Receiver"
+              ]
+            },
+            "shadowColor": {
+              "x": 1,
+              "y": 1,
+              "z": 1,
+              "w": 1
+            },
+            "shadowDensity": 1,
+            "renderOrder": 0,
+            "name": "Render Mesh Visual",
+            "enabled": true,
+            "sceneObject": "@sceneObject:Hat2",
+            "isPrefabInstanceRoot": false,
+            "hasPrefabChanges": false,
+            "id": "bcd2cb3c-c8ff-4264-8e69-9487a5a0f991",
+            "type": "RenderMeshVisual"
+          }
+        },
+        {
+          "id": "9460b78a-6f08-4cb9-a576-fba258829eba",
+          "type": "ScriptComponent",
+          "name": "Billboard",
+          "enabled": true,
+          "properties": {
+            "_axisEasing": {
+              "isScriptInput": true,
+              "value": "{x: 1, y: 1, z: 1}",
+              "type": "vec3",
+              "uiInfo": "{\"label\":\"Axis Easing\", \"hint\":\"Controls how fast the object rotates around each axis to follow camera movement. Configurable per axis (X,Y,Z) where higher values (1.0) create instant following, while lower values (0.1) create a delayed, smoother follow effect.\"}",
+              "defaultValue": "{1,1,1}"
+            },
+            "_axisBufferDegrees": {
+              "isScriptInput": true,
+              "value": "{x: 0, y: 0, z: 0}",
+              "type": "vec3",
+              "uiInfo": "{\"label\":\"Axis Buffer Degrees\", \"hint\":\"Defines a threshold in degrees before rotation is applied for each axis. The object only rotates when the angle between its orientation and the camera exceeds this buffer, preventing small unwanted movements. Larger values create more stable objects that rotate less frequently.\"}",
+              "defaultValue": "{0,0,0}"
+            },
+            "_xAxisEnabled": {
+              "isScriptInput": true,
+              "value": false,
+              "type": "bool",
+              "uiInfo": "{\"label\":\"X Axis Enabled\", \"hint\":\"Enables pitch rotation of the object to face the camera. When enabled, the object rotates around its X-axis to maintain camera orientation.\"}"
+            },
+            "_yAxisEnabled": {
+              "isScriptInput": true,
+              "value": true,
+              "type": "bool",
+              "uiInfo": "{\"label\":\"Y Axis Enabled\", \"hint\":\"Enables yaw rotation of the object to face the camera. When enabled, the object rotates around its Y-axis to track camera position.\"}",
+              "defaultValue": "true"
+            },
+            "_zAxisEnabled": {
+              "isScriptInput": true,
+              "value": false,
+              "type": "bool",
+              "uiInfo": "{\"label\":\"Z Axis Enabled\", \"hint\":\"Enables roll rotation of the object to align with camera orientation. When enabled, the object rotates around its Z-axis to match camera's up direction.\"}"
+            },
+            "scriptAsset": "@asset:Packages/SpectaclesInteractionKit.lspkg/Components/Interaction/Billboard/Billboard.ts",
+            "inputNames.0": "_axisBufferDegrees",
+            "inputNames.1": "_axisEasing",
+            "inputNames.2": "_xAxisEnabled",
+            "inputNames.3": "_yAxisEnabled",
+            "inputNames.4": "_zAxisEnabled",
+            "name": "Billboard",
+            "enabled": true,
+            "sceneObject": "@sceneObject:Hat2",
+            "isPrefabInstanceRoot": false,
+            "hasPrefabChanges": false,
+            "id": "9460b78a-6f08-4cb9-a576-fba258829eba",
+            "type": "ScriptComponent"
+          }
+        }
+      ]
+    },
+    {
       "id": "400c5773-a56c-48a6-84fb-c79f15b80761",
       "name": "Pot3",
       "enabled": true,
@@ -18192,6 +18494,157 @@
             "hasPrefabChanges": false,
             "id": "b85c7250-e43f-4214-92ee-336fe3545adc",
             "type": "RenderMeshVisual"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a5af885a-5977-4a41-9437-f11f27538a85",
+      "name": "Hat3",
+      "enabled": true,
+      "parentId": "400c5773-a56c-48a6-84fb-c79f15b80761",
+      "transform": {
+        "position": [
+          0,
+          45,
+          0
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "scale": [
+          6,
+          1,
+          6
+        ]
+      },
+      "layers": 1,
+      "components": [
+        {
+          "id": "8843928c-f858-48fe-870e-fa5489608c0f",
+          "type": "RenderMeshVisual",
+          "name": "Render Mesh Visual",
+          "enabled": true,
+          "properties": {
+            "mesh": "@asset:Plane.mesh",
+            "blendShapesEnabled": true,
+            "blendNormals": false,
+            "materials.0": "@asset:Burny/BurnyHat.mat",
+            "mainMaterial": "@asset:Burny/BurnyHat.mat",
+            "stretchMode": {
+              "value": "Stretch",
+              "type": "enum",
+              "enumType": "Editor.Components.StretchMode",
+              "options": [
+                "Fill",
+                "Fit",
+                "Stretch",
+                "FitHeight",
+                "FitWidth",
+                "FillAndCut"
+              ]
+            },
+            "verticalAlignment": {
+              "value": "Center",
+              "type": "enum",
+              "enumType": "Editor.Alignment.Vertical",
+              "options": [
+                "Bottom",
+                "Center",
+                "Top"
+              ]
+            },
+            "horizontalAlignment": {
+              "value": "Center",
+              "type": "enum",
+              "enumType": "Editor.Alignment.Horizontal",
+              "options": [
+                "Left",
+                "Center",
+                "Right"
+              ]
+            },
+            "meshShadowMode": {
+              "value": "None",
+              "type": "enum",
+              "enumType": "Editor.Components.MeshShadowMode",
+              "options": [
+                "None",
+                "Caster",
+                "Receiver"
+              ]
+            },
+            "shadowColor": {
+              "x": 1,
+              "y": 1,
+              "z": 1,
+              "w": 1
+            },
+            "shadowDensity": 1,
+            "renderOrder": 0,
+            "name": "Render Mesh Visual",
+            "enabled": true,
+            "sceneObject": "@sceneObject:Hat3",
+            "isPrefabInstanceRoot": false,
+            "hasPrefabChanges": false,
+            "id": "8843928c-f858-48fe-870e-fa5489608c0f",
+            "type": "RenderMeshVisual"
+          }
+        },
+        {
+          "id": "7021c3a8-021a-47ea-9c9d-c73982cf1e44",
+          "type": "ScriptComponent",
+          "name": "Billboard",
+          "enabled": true,
+          "properties": {
+            "_axisEasing": {
+              "isScriptInput": true,
+              "value": "{x: 1, y: 1, z: 1}",
+              "type": "vec3",
+              "uiInfo": "{\"label\":\"Axis Easing\", \"hint\":\"Controls how fast the object rotates around each axis to follow camera movement. Configurable per axis (X,Y,Z) where higher values (1.0) create instant following, while lower values (0.1) create a delayed, smoother follow effect.\"}",
+              "defaultValue": "{1,1,1}"
+            },
+            "_axisBufferDegrees": {
+              "isScriptInput": true,
+              "value": "{x: 0, y: 0, z: 0}",
+              "type": "vec3",
+              "uiInfo": "{\"label\":\"Axis Buffer Degrees\", \"hint\":\"Defines a threshold in degrees before rotation is applied for each axis. The object only rotates when the angle between its orientation and the camera exceeds this buffer, preventing small unwanted movements. Larger values create more stable objects that rotate less frequently.\"}",
+              "defaultValue": "{0,0,0}"
+            },
+            "_xAxisEnabled": {
+              "isScriptInput": true,
+              "value": false,
+              "type": "bool",
+              "uiInfo": "{\"label\":\"X Axis Enabled\", \"hint\":\"Enables pitch rotation of the object to face the camera. When enabled, the object rotates around its X-axis to maintain camera orientation.\"}"
+            },
+            "_yAxisEnabled": {
+              "isScriptInput": true,
+              "value": true,
+              "type": "bool",
+              "uiInfo": "{\"label\":\"Y Axis Enabled\", \"hint\":\"Enables yaw rotation of the object to face the camera. When enabled, the object rotates around its Y-axis to track camera position.\"}",
+              "defaultValue": "true"
+            },
+            "_zAxisEnabled": {
+              "isScriptInput": true,
+              "value": false,
+              "type": "bool",
+              "uiInfo": "{\"label\":\"Z Axis Enabled\", \"hint\":\"Enables roll rotation of the object to align with camera orientation. When enabled, the object rotates around its Z-axis to match camera's up direction.\"}"
+            },
+            "scriptAsset": "@asset:Packages/SpectaclesInteractionKit.lspkg/Components/Interaction/Billboard/Billboard.ts",
+            "inputNames.0": "_axisBufferDegrees",
+            "inputNames.1": "_axisEasing",
+            "inputNames.2": "_xAxisEnabled",
+            "inputNames.3": "_yAxisEnabled",
+            "inputNames.4": "_zAxisEnabled",
+            "name": "Billboard",
+            "enabled": true,
+            "sceneObject": "@sceneObject:Hat3",
+            "isPrefabInstanceRoot": false,
+            "hasPrefabChanges": false,
+            "id": "7021c3a8-021a-47ea-9c9d-c73982cf1e44",
+            "type": "ScriptComponent"
           }
         }
       ]
@@ -35045,6 +35498,211 @@
         "name": "ViewingPlane",
         "fileMeta.id": "7a6a1f35-90e0-66f2-bf27-60b4b892f1db",
         "id": "6a0089ba-f1e1-4007-8f33-27e564f26724",
+        "type": "Material"
+      }
+    },
+    {
+      "id": "d00c87ce-9e50-4e28-842e-28aee0dec996",
+      "name": "BurnyHat",
+      "type": "Material",
+      "path": "Burny/BurnyHat.mat",
+      "properties": {
+        "passInfos.0.baseColor.value": {
+          "x": 1,
+          "y": 1,
+          "z": 1,
+          "w": 1
+        },
+        "passInfos.0.baseColor.label": "Base Color",
+        "passInfos.0.ENABLE_BASE_TEX": {
+          "value": true,
+          "isDefine": true,
+          "type": "define",
+          "label": "Base Texture"
+        },
+        "passInfos.0.baseTex.value.id": "aeba1b39-a858-4cf6-94b6-abdae3cc7944",
+        "passInfos.0.baseTex.label": "Texture",
+        "passInfos.0.Texture UV": {
+          "value": "Mesh UV 0",
+          "isDefine": true,
+          "type": "defineSelect",
+          "options": [
+            "Mesh UV 0",
+            "Mesh UV 1",
+            "Transformed UV 2",
+            "Transformed UV 3"
+          ],
+          "label": "Texture UV"
+        },
+        "passInfos.0.ENABLE_OPACITY_TEX": {
+          "value": false,
+          "isDefine": true,
+          "type": "define",
+          "label": "Opacity Texture"
+        },
+        "passInfos.0.opacityTex.value": null,
+        "passInfos.0.opacityTex.hidden": true,
+        "passInfos.0.opacityTex.enabledBy": "ENABLE_OPACITY_TEX",
+        "passInfos.0.opacityTex.label": "Texture",
+        "passInfos.0.Tweak_N67": {
+          "value": false,
+          "isDefine": true,
+          "type": "define",
+          "label": "Transformed UV 2"
+        },
+        "passInfos.0.Source": {
+          "value": "Mesh UV 0",
+          "isDefine": true,
+          "type": "defineSelect",
+          "options": [
+            "Mesh UV 0",
+            "Mesh UV 1",
+            "Screen UV",
+            "Transformed UV 2"
+          ],
+          "label": "Source"
+        },
+        "passInfos.0.uv2Scale.value": null,
+        "passInfos.0.uv2Scale.hidden": true,
+        "passInfos.0.uv2Scale.enabledBy": "Tweak_N67",
+        "passInfos.0.uv2Scale.label": "Scale",
+        "passInfos.0.uv2Offset.value": null,
+        "passInfos.0.uv2Offset.hidden": true,
+        "passInfos.0.uv2Offset.enabledBy": "Tweak_N67",
+        "passInfos.0.uv2Offset.label": "Offset",
+        "passInfos.0.uv2EnableAnimation": {
+          "value": false,
+          "isDefine": true,
+          "type": "define",
+          "label": "Animation"
+        },
+        "passInfos.0.Tweak_N11": {
+          "value": false,
+          "isDefine": true,
+          "type": "define",
+          "label": "Transformed UV 3"
+        },
+        "passInfos.0.uv3Scale.value": null,
+        "passInfos.0.uv3Scale.hidden": true,
+        "passInfos.0.uv3Scale.enabledBy": "Tweak_N11",
+        "passInfos.0.uv3Scale.label": "Scale",
+        "passInfos.0.uv3Offset.value": null,
+        "passInfos.0.uv3Offset.hidden": true,
+        "passInfos.0.uv3Offset.enabledBy": "Tweak_N11",
+        "passInfos.0.uv3Offset.label": "Offset",
+        "passInfos.0.uv3EnableAnimation": {
+          "value": false,
+          "isDefine": true,
+          "type": "define",
+          "label": "Animation"
+        },
+        "passInfos.0.alphaTestThreshold.value": null,
+        "passInfos.0.alphaTestThreshold.hidden": true,
+        "passInfos.0.alphaTestThreshold.enabledBy": "uv3EnableAnimation",
+        "passInfos.0.alphaTestThreshold.label": "Alpha Test Threshold",
+        "passInfos.0.alphaTestThreshold.min": 0,
+        "passInfos.0.alphaTestThreshold.max": 1,
+        "passInfos.0.Port_Default_N204": 1,
+        "passInfos.0.PreviewEnabled": 0,
+        "passInfos.0.depthWrite": false,
+        "passInfos.0.depthTest": true,
+        "passInfos.0.depthFunction": {
+          "value": "LessEqual",
+          "type": "enum",
+          "enumType": "Editor.Assets.DepthFunction",
+          "options": [
+            "Never",
+            "Less",
+            "Equal",
+            "LessEqual",
+            "Greater",
+            "NotEqual",
+            "GreaterEqual",
+            "Always"
+          ]
+        },
+        "passInfos.0.twoSided": false,
+        "passInfos.0.cullMode": {
+          "value": "Back",
+          "type": "enum",
+          "enumType": "Editor.Assets.CullMode",
+          "options": [
+            "Front",
+            "Back",
+            "FrontAndBack"
+          ]
+        },
+        "passInfos.0.blendMode": {
+          "value": "Normal",
+          "type": "enum",
+          "enumType": "Editor.Assets.BlendMode",
+          "options": [
+            "Disabled",
+            "Normal",
+            "Multiply",
+            "MultiplyLegacy",
+            "Add",
+            "AddLegacy",
+            "PremultipliedAlpha",
+            "Glass",
+            "ColoredGlass",
+            "AlphaTest",
+            "AlphaToCoverage",
+            "Screen",
+            "Min",
+            "Max",
+            "PremultipliedAlphaAuto",
+            "Custom",
+            "Darken",
+            "ColorBurn",
+            "Lighten",
+            "ColorDodge",
+            "Overlay",
+            "SoftLight",
+            "HardLight",
+            "VividLight",
+            "LinearLight",
+            "PinLight",
+            "HardMix",
+            "Diff",
+            "Exclusion",
+            "Subtract",
+            "Hue",
+            "Saturation",
+            "Color",
+            "Luminosity",
+            "Average",
+            "Negation",
+            "HardReflect",
+            "HardGlow",
+            "HardPhoenix",
+            "Realistic",
+            "Division",
+            "Bright",
+            "Forgray",
+            "NotBright",
+            "Intense"
+          ]
+        },
+        "passInfos.0.polygonOffset": {
+          "x": 0,
+          "y": 0
+        },
+        "passInfos.0.frustumCulling": {
+          "value": "Auto",
+          "type": "enum",
+          "enumType": "Editor.Assets.FrustumCullMode",
+          "options": [
+            "Auto",
+            "Extend"
+          ]
+        },
+        "passInfos.0.instanceCount": 1,
+        "passInfos.0.id": "a8a69b47-db94-49f4-91d3-a6e27c47be45",
+        "passInfos.0.type": "PassInfo",
+        "name": "BurnyHat",
+        "fileMeta.id": "1d22092d-6f66-4e39-afbf-b29d2b81d59b",
+        "id": "d00c87ce-9e50-4e28-842e-28aee0dec996",
         "type": "Material"
       }
     }

@@ -815,6 +815,22 @@
     - !<own> 9e373d68-993f-4c8f-83a0-6644f1d9fefd
   Components:
     []
+- !<SceneObject/10a5ca2b-8bbd-46c5-96be-901acd1651f5>
+  PrefabRemaps:
+    []
+  Name: Hat1
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 45.000000, z: 0.000000}
+    Rotation: {x: 90.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 6.000000, y: 1.000000, z: 6.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> a2d509e8-e1ec-48c2-baf9-2fe46152e8e4
+    - !<own> 5a3c1bb4-fe03-4d6c-87d8-5dc3ab20661e
 - !<Text/10ce3908-489f-4dbd-87c6-b525061ec671>
   PrefabRemaps:
     []
@@ -2191,6 +2207,7 @@
     - !<own> 84d7856a-8f2e-4af3-9017-89048b38849f
     - !<own> 4974f8fd-0cf4-40bd-b5c3-9d4ae8b05421
     - !<own> 81959089-0c58-4f3b-97b2-f2e8c899e963
+    - !<own> a5af885a-5977-4a41-9437-f11f27538a85
   Components:
     - !<own> 1a57b96f-8521-4893-8bcf-1b52efef77d4
 - !<SceneObject/4051028a-c608-4a97-b3d5-1a3912a7c007>
@@ -2366,6 +2383,7 @@
     - !<own> 4cc546ad-be3d-41f4-a8aa-e669f29f56ca
     - !<own> 79428285-294e-4811-895e-172e2e838994
     - !<own> 542634ed-0e59-461a-9036-8a2d4b7f370d
+    - !<own> 10a5ca2b-8bbd-46c5-96be-901acd1651f5
   Components:
     - !<own> 72b56d91-9e5c-467f-a5ac-939685c2bd9f
 - !<SceneObject/45a5b525-96e7-45d1-b86b-5902d98c8fa3>
@@ -3017,6 +3035,30 @@
   Components:
     - !<own> 40d78545-af5f-48fd-ae50-d7220fea8e1a
     - !<own> 0a813f69-ebfe-47d2-9f30-2a3160075e1e
+- !<ScriptComponent/5a3c1bb4-fe03-4d6c-87d8-5dc3ab20661e>
+  PrefabRemaps:
+    []
+  Name: Billboard
+  Enabled: true
+  ScriptAsset: !<reference> 74eafc23-e98b-4073-ab18-82ca532994e3
+  ScriptInputsDefault:
+    _xAxisEnabled: true
+    _yAxisEnabled: true
+    _zAxisEnabled: true
+    _axisBufferDegrees: true
+    _axisEasing: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      _xAxisEnabled: false
+      _yAxisEnabled: true
+      _zAxisEnabled: false
+      _axisBufferDegrees: !<Vec3> {x: 0.000000, y: 0.000000, z: 0.000000}
+      _axisEasing: !<Vec3> {x: 1.000000, y: 1.000000, z: 1.000000}
+  ScriptTypes:
+    "":
+      {}
 - !<RenderMeshVisual/5b298f7c-b45a-4838-8751-ee8387bfe470>
   PrefabRemaps:
     []
@@ -3590,6 +3632,7 @@
     - !<own> 76de119d-c014-4ff2-bedc-d91166c2956a
     - !<own> 4a39221a-66f9-43a8-8ebb-8ca8058c2bc6
     - !<own> 774ac265-ada3-46c9-801b-f837ddf6a38c
+    - !<own> 902d3d53-f896-46a1-8b00-cd82935e7da3
   Components:
     - !<own> 1f0f99f2-7821-41c5-a0e8-d1cf139ecd8e
 - !<SceneObject/6dbaab8f-d98a-4f36-b836-1d7c8a0cca87>
@@ -3684,6 +3727,30 @@
       acceptableYDirections: !<float> 0.000000
       acceptableZDirections: !<float> 1.000000
       useFilteredPinch: false
+  ScriptTypes:
+    "":
+      {}
+- !<ScriptComponent/7021c3a8-021a-47ea-9c9d-c73982cf1e44>
+  PrefabRemaps:
+    []
+  Name: Billboard
+  Enabled: true
+  ScriptAsset: !<reference> 74eafc23-e98b-4073-ab18-82ca532994e3
+  ScriptInputsDefault:
+    _xAxisEnabled: true
+    _yAxisEnabled: true
+    _zAxisEnabled: true
+    _axisBufferDegrees: true
+    _axisEasing: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      _xAxisEnabled: false
+      _yAxisEnabled: true
+      _zAxisEnabled: false
+      _axisBufferDegrees: !<Vec3> {x: 0.000000, y: 0.000000, z: 0.000000}
+      _axisEasing: !<Vec3> {x: 1.000000, y: 1.000000, z: 1.000000}
   ScriptTypes:
     "":
       {}
@@ -4459,6 +4526,26 @@
     - !<own> 1fc7fa3e-6910-4741-b8a7-1b6660a39a9d
   Components:
     - !<own> 28e05826-1521-46fa-a54c-80f2957ec80c
+- !<RenderMeshVisual/8843928c-f858-48fe-870e-fa5489608c0f>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> d00c87ce-9e50-4e28-842e-28aee0dec996
+  Mesh: !<reference> 96b74a25-95fe-43c9-abcb-cf05b4a22d68
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<RenderMeshVisual/889ac3f6-41a2-44e3-8ef7-e842888ba3ec>
   PrefabRemaps:
     []
@@ -4660,6 +4747,22 @@
     - !<own> 8cb3dd13-6ebf-41e6-9a23-94a69dd96f87
   Components:
     []
+- !<SceneObject/902d3d53-f896-46a1-8b00-cd82935e7da3>
+  PrefabRemaps:
+    []
+  Name: Hat2
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 45.000000, z: 0.000000}
+    Rotation: {x: 90.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 6.000000, y: 1.000000, z: 6.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> bcd2cb3c-c8ff-4264-8e69-9487a5a0f991
+    - !<own> 9460b78a-6f08-4cb9-a576-fba258829eba
 - !<ScriptComponent/90a494da-df57-4877-8ecd-e183096f0e0a>
   PrefabRemaps:
     []
@@ -4738,6 +4841,30 @@
   BlendNormals: false
   BlendShapes:
     {}
+- !<ScriptComponent/9460b78a-6f08-4cb9-a576-fba258829eba>
+  PrefabRemaps:
+    []
+  Name: Billboard
+  Enabled: true
+  ScriptAsset: !<reference> 74eafc23-e98b-4073-ab18-82ca532994e3
+  ScriptInputsDefault:
+    _xAxisEnabled: true
+    _yAxisEnabled: true
+    _zAxisEnabled: true
+    _axisBufferDegrees: true
+    _axisEasing: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      _xAxisEnabled: false
+      _yAxisEnabled: true
+      _zAxisEnabled: false
+      _axisBufferDegrees: !<Vec3> {x: 0.000000, y: 0.000000, z: 0.000000}
+      _axisEasing: !<Vec3> {x: 1.000000, y: 1.000000, z: 1.000000}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/9468c53c-f76f-49b7-8a49-b5ec6af1c5a3>
   PrefabRemaps:
     []
@@ -4987,6 +5114,26 @@
   ForceCompound: false
   Intangible: false
   ShowCollider: false
+- !<RenderMeshVisual/a2d509e8-e1ec-48c2-baf9-2fe46152e8e4>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> d00c87ce-9e50-4e28-842e-28aee0dec996
+  Mesh: !<reference> 96b74a25-95fe-43c9-abcb-cf05b4a22d68
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/a4b1ce71-4840-4493-bc52-58f3c13933e1>
   PrefabRemaps:
     []
@@ -5041,6 +5188,22 @@
     - !<own> b93dfa60-41bd-4999-ac0f-4b2f1df2bdaf
   Components:
     []
+- !<SceneObject/a5af885a-5977-4a41-9437-f11f27538a85>
+  PrefabRemaps:
+    []
+  Name: Hat3
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 45.000000, z: 0.000000}
+    Rotation: {x: 90.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 6.000000, y: 1.000000, z: 6.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 8843928c-f858-48fe-870e-fa5489608c0f
+    - !<own> 7021c3a8-021a-47ea-9c9d-c73982cf1e44
 - !<SceneObject/a6305e2f-5379-4729-800a-d5ecae615edc>
   PrefabRemaps:
     []
@@ -5924,6 +6087,26 @@
     - !<own> fe93d992-1114-4f1f-8bef-0a0bbd75747d
   Components:
     []
+- !<RenderMeshVisual/bcd2cb3c-c8ff-4264-8e69-9487a5a0f991>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> d00c87ce-9e50-4e28-842e-28aee0dec996
+  Mesh: !<reference> 96b74a25-95fe-43c9-abcb-cf05b4a22d68
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/bf2095b6-c6f8-48c8-b840-e0a6cec0dc99>
   PrefabRemaps:
     []
