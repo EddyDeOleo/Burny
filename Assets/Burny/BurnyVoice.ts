@@ -176,6 +176,134 @@ export class BurnyVoice extends BaseScriptComponent {
   }
 
   /**
+   * "stop [...]": mute is handled before this (listener). Priority: explicit
+   * target done -> dismiss it, running/paused -> cancel it; bare stop with a
+   * gazed done pot -> dismiss, a single ringing pot -> dismiss it, a gazed
+   * running pot -> cancel it; otherwise hint, no action.
+   */
+  voiceStop(target: VoiceTarget): boolean {
+    if (target.kind !== "gazed") {
+      const index = this.resolveTarget(target)
+      if (index < 0) {
+        return false
+      }
+      return this.stopPotByIndex(index)
+    }
+    const gaze = this.getGaze()
+    const gazed = !isNull(gaze) && gaze.gazedIndex >= 0 ? gaze.gazedIndex : -1
+    if (gazed >= 0) {
+      const pot = this.getPot(gazed)
+      if (!isNull(pot) && pot.getState() === "done") {
+        return this.stopPotByIndex(gazed)
+      }
+    }
+    const ringing: number[] = []
+    for (let i = 0; i < 3; i++) {
+      const pot = this.getPot(i)
+      if (!isNull(pot) && pot.getState() === "done") {
+        ringing.push(i)
+      }
+    }
+    if (ringing.length === 1) {
+      return this.stopPotByIndex(ringing[0])
+    }
+    if (gazed >= 0) {
+      const pot = this.getPot(gazed)
+      if (
+        !isNull(pot) &&
+        (pot.getState() === "running" || pot.getState() === "paused")
+      ) {
+        return this.stopPotByIndex(gazed)
+      }
+    }
+    print("[Burny] voice: nothing to stop (say \"stop the rice\" / \"stop pot two\")")
+    return false
+  }
+
+  /** Shared stop action: done -> dismiss, running/paused -> cancel. */
+  private stopPotByIndex(index: number): boolean {
+    const pot = this.getPot(index)
+    if (isNull(pot)) {
+      return false
+    }
+    const label = this.potLabel(pot, index)
+    if (pot.getState() === "done") {
+      if (pot.dismissAlert()) {
+        print("[Burny] voice: stopped (dismissed) " + label)
+        return true
+      }
+      return false
+    }
+    if (pot.getState() === "running" || pot.getState() === "paused") {
+      if (pot.cancelTimer()) {
+        print("[Burny] voice: stopped (cancelled) " + label)
+        return true
+      }
+      return false
+    }
+    print("[Burny] voice: nothing to stop on " + label)
+    return false
+  }
+
+  /** "set [target] to <duration>": set remaining (or planned duration). */
+  voiceSet(target: VoiceTarget, seconds: number): boolean {
+    return this.editTimer(target, seconds, true)
+  }
+
+  /** "add <duration> to [target]": add to remaining (or planned duration). */
+  voiceAdd(target: VoiceTarget, seconds: number): boolean {
+    return this.editTimer(target, seconds, false)
+  }
+
+  /** "subtract <duration> from [target]": subtract; rejects results <= 0. */
+  voiceSubtract(target: VoiceTarget, seconds: number): boolean {
+    return this.editTimer(target, -seconds, false)
+  }
+
+  /**
+   * Shared edit path: resolve the target, check editability (running/paused/
+   * planned only), apply, and report. Paused and planned timers keep their
+   * state; finished, waiting and empty pots are rejected with a hint.
+   */
+  private editTimer(target: VoiceTarget, seconds: number, isSet: boolean): boolean {
+    const index = this.resolveTarget(target)
+    if (index < 0) {
+      return false
+    }
+    const pot = this.getPot(index)
+    if (isNull(pot)) {
+      return false
+    }
+    const label = this.potLabel(pot, index)
+    const state = pot.getState()
+    if (state === "empty") {
+      print("[Burny] voice: no timer on " + label + " to edit")
+      return false
+    }
+    if (state === "done") {
+      print("[Burny] voice: " + label + " already finished — edits apply to live timers")
+      return false
+    }
+    if (state === "waiting") {
+      print("[Burny] voice: " + label + " is scheduled — cancel it first to edit")
+      return false
+    }
+    if (isSet) {
+      if (pot.setTime(seconds)) {
+        print("[Burny] voice: set " + label + " to " + seconds + "s")
+        return true
+      }
+      return false
+    }
+    if (pot.addTime(seconds)) {
+      print("[Burny] voice: adjusted " + label + " by " + seconds + "s")
+      return true
+    }
+    print("[Burny] voice: can't take that much off " + label)
+    return false
+  }
+
+  /**
    * Resolve a voice target to a pot index, or -1 with a hint. Dish matches
    * must be exact and unique; numbers are 1-based ("pot two" -> index 1).
    */

@@ -88,6 +88,8 @@ export class PotController extends BaseScriptComponent {
   private hatBase: vec3 = new vec3(0, 45, 0)
   private hatHopping: boolean = false
   private hatHopT: number = 0
+  private editFlashT: number = 0 // edit confirmation window (delta in label)
+  private editDelta: number = 0 // last edit delta, seconds (+add/-subtract)
 
   private detailFade: Fade | null = null
   private chipFade: Fade | null = null
@@ -282,6 +284,65 @@ export class PotController extends BaseScriptComponent {
       return
     }
     this.waitRemaining = Math.max(0, seconds)
+  }
+
+  /**
+   * Voice edit: set remaining time (running/paused) or planned duration.
+   * Paused timers stay paused. Waiting/done/empty pots are not editable.
+   */
+  setTime(seconds: number): boolean {
+    if (this.state !== "running" && this.state !== "paused" && this.state !== "planned") {
+      return false
+    }
+    if (seconds <= 0) {
+      return false
+    }
+    const old = this.state === "planned" ? this.totalSeconds : this.remainingSeconds
+    if (this.state === "planned") {
+      this.totalSeconds = seconds
+      this.remainingSeconds = seconds
+    } else {
+      this.remainingSeconds = seconds
+    }
+    this.afterEdit(seconds - old)
+    return true
+  }
+
+  /**
+   * Voice edit: add time (positive delta) or subtract (negative delta).
+   * Rejects results of 0 or less. Paused timers stay paused.
+   */
+  addTime(deltaSeconds: number): boolean {
+    if (this.state !== "running" && this.state !== "paused" && this.state !== "planned") {
+      return false
+    }
+    const base = this.state === "planned" ? this.totalSeconds : this.remainingSeconds
+    if (base + deltaSeconds <= 0) {
+      return false
+    }
+    if (this.state === "planned") {
+      this.totalSeconds = base + deltaSeconds
+      this.remainingSeconds = this.totalSeconds
+    } else {
+      this.remainingSeconds = base + deltaSeconds
+    }
+    this.afterEdit(deltaSeconds)
+    return true
+  }
+
+  /** Shared post-edit: fresh ring/color now, delta label forced ~4 s. */
+  private afterEdit(deltaSeconds: number): void {
+    this.refreshProgress()
+    this.refreshColor()
+    this.editDelta = deltaSeconds
+    this.editFlashT = 4
+    this.forcedDetailT = 4
+    this.showDetail()
+  }
+
+  /** Signed delta for the confirmation label ("+2:00" / "-0:30"). */
+  private formatDelta(d: number): string {
+    return (d >= 0 ? "+" : "-") + formatTime(Math.abs(Math.round(d)))
   }
 
   /** Called by BurnyGaze after 0.3 s dwell / 1.5 s lookaway. */
@@ -584,6 +645,14 @@ export class PotController extends BaseScriptComponent {
         this.hideDetail(false)
       }
     }
+    // Edit confirmation window (delta suffix in the label).
+    if (this.editFlashT > 0) {
+      this.editFlashT -= dt
+      if (this.editFlashT <= 0) {
+        this.editFlashT = 0
+        this.updateDetailText()
+      }
+    }
     // Pending (overlap-delayed) chime.
     if (this.chimePendingT > 0) {
       this.chimePendingT -= dt
@@ -808,14 +877,17 @@ export class PotController extends BaseScriptComponent {
       return
     }
     const name = this.displayName()
+    const flash = this.editFlashT > 0 && this.editDelta !== 0
+      ? " " + this.formatDelta(this.editDelta)
+      : ""
     if (this.state === "running") {
-      this.detailText.text = name + " " + formatTime(this.remainingSeconds)
+      this.detailText.text = name + " " + formatTime(this.remainingSeconds) + flash
     } else if (this.state === "paused") {
-      this.detailText.text = name + " Paused " + formatTime(this.remainingSeconds)
+      this.detailText.text = name + " Paused " + formatTime(this.remainingSeconds) + flash
     } else if (this.state === "done") {
       this.detailText.text = name + " Done"
     } else if (this.state === "planned") {
-      this.detailText.text = name + " " + formatTime(this.totalSeconds)
+      this.detailText.text = name + " " + formatTime(this.totalSeconds) + flash
     } else if (this.state === "waiting") {
       this.detailText.text = this.readyToStart
         ? "Start now"

@@ -63,6 +63,12 @@ I'm cooking three dishes that take different times and I want them all ready at 
 - Everything stays world-anchored on its pot, light and high-contrast, nothing head-locked. Voice "start all" / "finish together" runs the same START ALL action (default).
 - Done criterion 6: with TOGETHER on I plan 2, 5 and 8 minutes on the three pots (dim idle rings, START ALL appears), pinch START ALL, and the 8-minute pot runs while the others show "Start in …" counting down; each waiting pot flashes, chimes from its own position and says "Start now" at its moment, and pinching its ring starts it. Cancelling a waiting ring with a hold clears just that pot.
 
+## Voice commands
+I talk to Burny hands-free: everything starts with "Burny", and a small "listening" line near the stove shows the mic is live ("muted" when it isn't).
+- Timers: "Burny, eight minutes for the rice" creates on the gazed pot; "Burny, how much is left" shows the time. Pause, resume, cancel and dismiss work by dish name ("the rice"), number ("pot two"), or gazed pot.
+- "Burny, stop" is the panic button: it dismisses a ringing alert first, otherwise cancels the named or gazed timer, otherwise does nothing. "Burny, stop listening" mutes; only pinching the mic unmutes.
+- Edits: "set the rice to ten minutes", "add two minutes to the rice", "take thirty seconds off the rice". The label confirms with the new time and the change ("Rice 10:00 +2:00") for ~4 s. Edits never touch finished alerts, and also change planned Together timers.
+
 ## Out of scope
 - Not a mascot or virtual pet.
 - Not a recipe app.

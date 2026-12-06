@@ -8,8 +8,8 @@
 // - Each start builds fresh transcription options, so one session owns one
 //   options object (this also lets LEAF's LeafVoiceInteractor capture them).
 // - Final transcripts only are parsed into the existing BurnyVoice methods
-//   (create / query / pause / resume / cancel / dismiss / start-all) — the
-//   same shared entries the pinch gestures use.
+//   (create / query / pause / resume / cancel / dismiss / stop / start-all /
+//   set / add / subtract) — the same shared entries the pinch gestures use.
 // - Pinch chips are untouched and remain the fallback input path.
 // - Safe when ASR is unavailable (not signed in, no mic, no internet): every
 //   failure is a log line and the toggle flips back to idle. LEAF scenarios
@@ -342,10 +342,34 @@ export class BurnyVoiceListener extends BaseScriptComponent {
         ok = voice.voiceCancel(control.target, this.handsFree)
       } else if (control.action === "dismiss") {
         ok = voice.voiceDismiss(control.target)
+      } else if (control.action === "stop") {
+        ok = voice.voiceStop(control.target)
       } else if (control.action === "mute") {
         this.muteFromVoice()
       } else {
         ok = voice.voiceStartAll()
+      }
+      if (!ok) {
+        this.showVoiceHint()
+      }
+      return
+    }
+    // Edit verbs never fall through to create ("set X" must not create X).
+    const edit = this.parseEditCommand(norm)
+    if (edit !== null) {
+      if (edit === "invalid") {
+        print("[Burny] voice: edit not understood (\"" + text + "\")")
+        this.showVoiceHint()
+        return
+      }
+      print("[Burny] voice -> " + edit.kind + " " + edit.seconds + "s (\"" + text + "\")")
+      let ok = false
+      if (edit.kind === "set") {
+        ok = voice.voiceSet(edit.target, edit.seconds)
+      } else if (edit.kind === "add") {
+        ok = voice.voiceAdd(edit.target, edit.seconds)
+      } else {
+        ok = voice.voiceSubtract(edit.target, edit.seconds)
       }
       if (!ok) {
         this.showVoiceHint()
@@ -381,7 +405,7 @@ export class BurnyVoiceListener extends BaseScriptComponent {
    */
   private parseControl(
     norm: string
-  ): {action: "pause" | "resume" | "cancel" | "dismiss" | "startAll" | "mute", target: VoiceTarget} | null {
+  ): {action: "pause" | "resume" | "cancel" | "dismiss" | "startAll" | "mute" | "stop", target: VoiceTarget} | null {
     if (norm.indexOf("start all") >= 0 || norm.indexOf("finish together") >= 0) {
       return {action: "startAll", target: {kind: "gazed"}}
     }
@@ -390,14 +414,17 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     }
     const tokens = norm.split(" ")
     const has = (w: string): boolean => tokens.indexOf(w) >= 0
-    let action: "pause" | "resume" | "cancel" | "dismiss" | "startAll" | "mute" | null = null
+    let action: "pause" | "resume" | "cancel" | "dismiss" | "startAll" | "mute" | "stop" | null = null
     let verbs: string[] = []
     if (has("cancel") || has("remove") || (has("turn") && has("off"))) {
       action = "cancel"
       verbs = ["cancel", "remove", "turn", "off"]
-    } else if (has("dismiss") || has("stop")) {
+    } else if (has("dismiss")) {
       action = "dismiss"
-      verbs = ["dismiss", "stop"]
+      verbs = ["dismiss"]
+    } else if (has("stop")) {
+      action = "stop"
+      verbs = ["stop"]
     } else if (has("pause") || norm.indexOf("hold on") >= 0) {
       action = "pause"
       verbs = ["pause", "hold", "on"]
@@ -441,6 +468,109 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     return {kind: "dish", name: rest.join(" ").substring(0, 24)}
   }
 
+  /**
+   * Edit commands: "set/change [target] to <duration>", "add <duration> to
+   * [target]", "give [target] <duration> [more]", "subtract/take <duration>
+   * from/off [target]". Returns null when no edit verb is present (caller
+   * may try create), "invalid" when one is present but unparseable (caller
+   * must hint, never fall through to create).
+   */
+  private parseEditCommand(
+    norm: string
+  ): {kind: "set" | "add" | "subtract", seconds: number, target: VoiceTarget} | "invalid" | null {
+    const tokens = norm.split(" ")
+    const at = (w: string, from?: number): number => tokens.indexOf(w, from ?? 0)
+    const has = (w: string): boolean => at(w) >= 0
+    if (
+      !has("set") &&
+      !has("change") &&
+      !has("add") &&
+      !has("give") &&
+      !has("subtract") &&
+      !has("take")
+    ) {
+      return null
+    }
+    const setIdx = has("set") ? at("set") : at("change")
+    if (setIdx >= 0) {
+      const toIdx = at("to", setIdx + 1)
+      if (toIdx < 0) {
+        return "invalid"
+      }
+      const found = this.findDuration(tokens, toIdx + 1, tokens.length)
+      if (found === null) {
+        return "invalid"
+      }
+      return {
+        kind: "set",
+        seconds: found.seconds,
+        target: this.targetFromSlice(tokens, setIdx + 1, toIdx)
+      }
+    }
+    const addIdx = has("add") ? at("add") : has("give") ? at("give") : -1
+    if (addIdx >= 0) {
+      const found = this.findDuration(tokens, addIdx + 1, tokens.length)
+      if (found === null) {
+        return "invalid"
+      }
+      const toIdx = at("to", found.unitIdx + 1)
+      const target = toIdx >= 0
+        ? this.targetFromSlice(tokens, toIdx + 1, tokens.length)
+        : this.targetFromSlice(tokens, addIdx + 1, found.amountStart)
+      return {kind: "add", seconds: found.seconds, target}
+    }
+    const subIdx = has("subtract") ? at("subtract") : at("take")
+    if (subIdx >= 0) {
+      const found = this.findDuration(tokens, subIdx + 1, tokens.length)
+      if (found === null) {
+        return "invalid"
+      }
+      const fromIdx = at("from", found.unitIdx + 1)
+      const offIdx = at("off", found.unitIdx + 1)
+      const sep = fromIdx >= 0 ? fromIdx : offIdx
+      const target = sep >= 0
+        ? this.targetFromSlice(tokens, sep + 1, tokens.length)
+        : {kind: "gazed"} as VoiceTarget
+      return {kind: "subtract", seconds: found.seconds, target}
+    }
+    return "invalid"
+  }
+
+  /** Duration scan: first unit in [from, to), amount immediately left of it. */
+  private findDuration(
+    tokens: string[],
+    from: number,
+    to: number
+  ): {seconds: number, unitIdx: number, amountStart: number} | null {
+    for (let u = from; u < to; u++) {
+      const factor = this.unitToMinutes(tokens[u])
+      if (factor < 0) {
+        continue
+      }
+      const amount = this.parseBoundedAmount(tokens, u, from)
+      if (amount === null || amount.value <= 0) {
+        continue
+      }
+      return {
+        seconds: Math.round(amount.value * factor * 60),
+        unitIdx: u,
+        amountStart: amount.start
+      }
+    }
+    return null
+  }
+
+  /** Target reference from a word slice (number, dish words, or gazed). */
+  private targetFromSlice(tokens: string[], from: number, to: number): VoiceTarget {
+    const rest: string[] = []
+    for (let i = from; i < to && i < tokens.length; i++) {
+      if (FILLER_WORDS.indexOf(tokens[i]) < 0) {
+        rest.push(tokens[i])
+      }
+    }
+    return this.parseTargetRef(rest)
+  }
+
   /** "<amount> <unit> [for [the] <food>]": "eight minutes for the rice". */
   private parseCreate(norm: string): {minutes: number; food: string} | null {
     const tokens = norm.split(" ")
@@ -477,22 +607,51 @@ export class BurnyVoiceListener extends BaseScriptComponent {
 
   /** Number immediately left of the unit: digits ("8") or words ("twenty five"). */
   private parseAmount(tokens: string[], unitIndex: number): number | null {
+    const found = this.parseBoundedAmount(tokens, unitIndex, 0)
+    return found === null ? null : found.value
+  }
+
+  /**
+   * Amount scan that never crosses leftBound (stays inside one clause).
+   * Handles digits, compounds ("twenty five"), lone "a"/"an" (1), and
+   * "half [a]" (0.5, swallowing the article).
+   */
+  private parseBoundedAmount(
+    tokens: string[],
+    unitIndex: number,
+    leftBound: number
+  ): {value: number, start: number} | null {
     let i = unitIndex - 1
-    if (i >= 0 && /^\d+$/.test(tokens[i])) {
-      return parseInt(tokens[i], 10)
+    if (i >= leftBound && /^\d+$/.test(tokens[i])) {
+      return {value: parseInt(tokens[i], 10), start: i}
     }
-    let value = 0
-    let count = 0
-    while (i >= 0 && count < 2) {
-      const w = NUMBER_WORDS[tokens[i]]
-      if (w === undefined) {
+    const words: string[] = []
+    let start = unitIndex
+    while (i >= leftBound && words.length < 2) {
+      if (NUMBER_WORDS[tokens[i]] === undefined) {
         break
       }
-      value += w
+      words.unshift(tokens[i])
+      start = i
       i--
-      count++
     }
-    return value > 0 ? value : null
+    if (words.length === 0) {
+      return null
+    }
+    if (words.indexOf("half") >= 0) {
+      return {value: 0.5, start}
+    }
+    let value = 0
+    for (const w of words) {
+      if (w === "a" || w === "an") {
+        if (words.length === 1) {
+          value += 1
+        }
+      } else {
+        value += NUMBER_WORDS[w]
+      }
+    }
+    return value > 0 ? {value, start} : null
   }
 
   /** Food words after the unit: "for the rice" -> "rice"; none -> "" (pot name). */
