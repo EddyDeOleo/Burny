@@ -20,6 +20,7 @@ import {BurnyVoiceMuteScenario} from "./BurnyVoiceMuteScenario"
 import {BurnyVoiceRestartScenario} from "./BurnyVoiceRestartScenario"
 import {BurnyVoiceStopScenario} from "./BurnyVoiceStopScenario"
 import {BurnyVoiceEditScenario} from "./BurnyVoiceEditScenario"
+import {BurnyVoiceCreateScenario} from "./BurnyVoiceCreateScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -42,6 +43,7 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "burny-voice-mute", typename: BurnyVoiceMuteScenario.getTypeName()},
     {id: "burny-voice-restart", typename: BurnyVoiceRestartScenario.getTypeName()},
     {id: "burny-voice-stop", typename: BurnyVoiceStopScenario.getTypeName()},
-    {id: "burny-voice-edit", typename: BurnyVoiceEditScenario.getTypeName()}
+    {id: "burny-voice-edit", typename: BurnyVoiceEditScenario.getTypeName()},
+    {id: "burny-voice-create", typename: BurnyVoiceCreateScenario.getTypeName()}
   ]
 }

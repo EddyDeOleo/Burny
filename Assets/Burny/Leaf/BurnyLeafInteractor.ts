@@ -11,7 +11,7 @@ export class BurnyLeafInteractor extends DefaultLeafInteractor {
     this.eventTimeoutMs = 15000
   }
 
-  /** Pinch a preset chip: chip is "2min" | "5min" | "8min" | "TEST". */
+  /** Pinch a preset chip: chip is "2min" | "5min" | "8min" | "10min". */
   async tapChip(potIndex: number, chip: string): Promise<void> {
     const name = "Pot" + (potIndex + 1) + " Chip " + chip
     const found = findInteractablesByName(name, undefined, true)

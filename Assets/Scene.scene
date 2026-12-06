@@ -1379,7 +1379,7 @@
   TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
   EnableRichText: false
   SizeToFit: false
-  FontSize: 32.000000
+  FontSize: 40.000000
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
   PreferredStyle: Regular
   LayoutRect:
@@ -2657,7 +2657,7 @@
 - !<SceneObject/4cc782ed-3124-496f-8ad3-d5ca22b756f4>
   PrefabRemaps:
     []
-  Name: Pot1 Chip TEST
+  Name: Pot1 Chip 10min
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
@@ -2683,7 +2683,7 @@
   MeshShadowMode: None
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
-  Text: TEST 15s
+  Text: 10 MIN
   Editable: false
   ShowEditingPreview: true
   TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
@@ -3027,7 +3027,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> d3b8737e-bc74-4fe6-9ffa-63b8f2b9eaaa
+    - !<reference> d050e912-bc31-4fc8-96da-3e2545f69f98
   Mesh: !<reference> 96b74a25-95fe-43c9-abcb-cf05b4a22d68
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
@@ -3317,90 +3317,6 @@
   ScriptTypes:
     "":
       {}
-- !<Text/5f7ae390-179e-4587-966e-7aa8a8e21efa>
-  PrefabRemaps:
-    []
-  Name: Text
-  Enabled: true
-  RenderOrder: 0
-  StretchMode: Stretch
-  VerticalAlignment: Center
-  HorizontalAlignment: Center
-  MeshShadowMode: None
-  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
-  ShadowDensity: 1.000000
-  Text: STAND-IN KITCHEN - simulated pots
-  Editable: false
-  ShowEditingPreview: true
-  TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
-  EnableRichText: false
-  SizeToFit: false
-  FontSize: 48.000000
-  FontSource: !<reference> 00000000-0000-0000-0000-000000000000
-  PreferredStyle: Regular
-  LayoutRect:
-    left: -7.500000
-    bottom: -2.250000
-    right: 7.500000
-    top: 2.250000
-  DebugRenderLayoutRect: false
-  OverflowVertical: Overflow
-  OverflowHorizontal: Overflow
-  Fill: !<TextFill>
-    Mode: Solid
-    Color: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
-    Texture: !<reference> 00000000-0000-0000-0000-000000000000
-    ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
-    TileCount: 5.000000
-    TileZone: Rect
-    TextureStretch: FitWidth
-  BlendMode: PremultipliedAlpha
-  Outline: !<OutlineSettings>
-    Enabled: false
-    Fill: !<TextFill>
-      Mode: Solid
-      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
-      Texture: !<reference> 00000000-0000-0000-0000-000000000000
-      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
-      TileCount: 5.000000
-      TileZone: Rect
-      TextureStretch: FitWidth
-    Size: 0.250000
-  Dropshadow: !<DropshadowSettings>
-    Enabled: false
-    Fill: !<TextFill>
-      Mode: Solid
-      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
-      Texture: !<reference> 00000000-0000-0000-0000-000000000000
-      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
-      TileCount: 5.000000
-      TileZone: Rect
-      TextureStretch: FitWidth
-    OffsetX: 0.250000
-    OffsetY: 0.250000
-  Background: !<BackgroundSettings>
-    Enabled: false
-    Fill: !<TextFill>
-      Mode: Solid
-      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
-      Texture: !<reference> 00000000-0000-0000-0000-000000000000
-      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
-      TileCount: 5.000000
-      TileZone: Rect
-      TextureStretch: FitWidth
-    Margins:
-      left: 0.000000
-      bottom: 0.000000
-      right: 0.000000
-      top: 0.000000
-    CornerRadius: 0.000000
-  AdvancedLayout: !<TextAdvancedLayout>
-    ExtentsTarget: !<reference> 00000000-0000-0000-0000-000000000000
-    LetterSpacing: 0.000000
-    LineSpacing: 1.000000
-    CapitalizationOverride: None
-  DepthTest: false
-  TwoSided: false
 - !<SceneObject/5faa08dc-6523-4111-9678-e804ff8a0754>
   PrefabRemaps:
     []
@@ -3882,7 +3798,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> d3b8737e-bc74-4fe6-9ffa-63b8f2b9eaaa
+    - !<reference> d050e912-bc31-4fc8-96da-3e2545f69f98
   Mesh: !<reference> 96b74a25-95fe-43c9-abcb-cf05b4a22d68
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
@@ -3965,7 +3881,7 @@
   MeshShadowMode: None
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
-  Text: TEST 15s
+  Text: 10 MIN
   Editable: false
   ShowEditingPreview: true
   TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
@@ -4644,7 +4560,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> d3b8737e-bc74-4fe6-9ffa-63b8f2b9eaaa
+    - !<reference> d050e912-bc31-4fc8-96da-3e2545f69f98
   Mesh: !<reference> 96b74a25-95fe-43c9-abcb-cf05b4a22d68
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
@@ -4886,7 +4802,6 @@
     - !<own> 52cb48a2-3923-4229-9c93-82de58625964
     - !<own> 709caa56-0e97-4920-ab83-7d84cca83a61
     - !<own> 0c03b3d2-0e60-4521-b1a7-0c534f674d69
-    - !<own> e7c7caa9-ae54-41db-855d-74a8c1d5a0fc
     - !<own> c73f811f-ce19-44a4-ab65-8251efce03f5
     - !<own> ee5e271e-ee9a-434d-a7ca-6a3b85cace3c
   Components:
@@ -5522,7 +5437,7 @@
 - !<SceneObject/aa01d6e3-57c3-4664-8baa-89cefae3dd11>
   PrefabRemaps:
     []
-  Name: Pot2 Chip TEST
+  Name: Pot2 Chip 10min
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
@@ -6291,7 +6206,7 @@
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
-    []
+    - !<own> eeb55a5a-5276-4582-a997-e914375b74b5
   Components:
     - !<own> 1dbd0555-d9ac-4a76-acb0-3bd3b1a37e53
     - !<own> 9f6308a7-75cd-423a-960d-73854a1b4697
@@ -6324,7 +6239,7 @@
   MeshShadowMode: None
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
-  Text: TEST 15s
+  Text: 10 MIN
   Editable: false
   ShowEditingPreview: true
   TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
@@ -6473,7 +6388,7 @@
 - !<SceneObject/cb3cc894-256f-43e5-8fc6-f7fb976326df>
   PrefabRemaps:
     []
-  Name: Pot3 Chip TEST
+  Name: Pot3 Chip 10min
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
@@ -7631,21 +7546,6 @@
     - !<own> 0f983d21-20bc-4d89-a991-fbb95bacbd64
   Components:
     []
-- !<SceneObject/e7c7caa9-ae54-41db-855d-74a8c1d5a0fc>
-  PrefabRemaps:
-    []
-  Name: Plaque
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 91.000000, z: 26.000000}
-    Rotation: {x: -90.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> 5f7ae390-179e-4587-966e-7aa8a8e21efa
 - !<SceneObject/e9454e66-5d09-4a8a-bcd7-dea762326a48>
   PrefabRemaps:
     []
@@ -7875,6 +7775,21 @@
     []
   Components:
     - !<own> 800118e9-4984-4bbe-98cf-a7a66588cb9d
+- !<SceneObject/eeb55a5a-5276-4582-a997-e914375b74b5>
+  PrefabRemaps:
+    []
+  Name: VoiceStatusBg
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: -0.200000}
+    Rotation: {x: 90.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 11.000000, y: 1.000000, z: 3.400000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> f09ac12b-59b8-4df4-ad18-0c8896451eb8
 - !<ScriptComponent/efe14afa-3693-4f37-aadf-468b1c14c9a4>
   PrefabRemaps:
     []
@@ -7928,6 +7843,26 @@
   Materials:
     - !<reference> 826266ef-2bc2-41cc-b173-e80947eab391
   Mesh: !<reference> c1998080-b512-43d2-9a73-46972f4369a5
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/f09ac12b-59b8-4df4-ad18-0c8896451eb8>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> d050e912-bc31-4fc8-96da-3e2545f69f98
+  Mesh: !<reference> 96b74a25-95fe-43c9-abcb-cf05b4a22d68
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
   BlendNormals: false

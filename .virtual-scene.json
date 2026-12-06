@@ -5187,387 +5187,6 @@
       ]
     },
     {
-      "id": "e7c7caa9-ae54-41db-855d-74a8c1d5a0fc",
-      "name": "Plaque",
-      "enabled": true,
-      "parentId": "914218a9-678e-46cb-848c-e8412b0bfd5d",
-      "transform": {
-        "position": [
-          0,
-          91,
-          26
-        ],
-        "rotation": [
-          -90,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ]
-      },
-      "layers": 1,
-      "components": [
-        {
-          "id": "5f7ae390-179e-4587-966e-7aa8a8e21efa",
-          "type": "Text",
-          "name": "Text",
-          "enabled": true,
-          "properties": {
-            "text": "STAND-IN KITCHEN - simulated pots",
-            "font": null,
-            "fontSource": null,
-            "size": 48,
-            "weight": null,
-            "italic": null,
-            "preferredStyle": "Regular",
-            "verticalOverflow": {
-              "value": "Overflow",
-              "type": "enum",
-              "enumType": "Editor.Components.VerticalOverflow",
-              "options": [
-                "Overflow",
-                "Truncate",
-                "Shrink"
-              ]
-            },
-            "horizontalOverflow": {
-              "value": "Overflow",
-              "type": "enum",
-              "enumType": "Editor.Components.HorizontalOverflow",
-              "options": [
-                "Overflow",
-                "Truncate",
-                "TruncateFront",
-                "Wrap",
-                "Ellipsis",
-                "EllipsisFront",
-                "Shrink"
-              ]
-            },
-            "textFill.mode": {
-              "value": "Solid",
-              "type": "enum",
-              "enumType": "Editor.Components.TextFillMode",
-              "options": [
-                "Solid",
-                "Texture"
-              ]
-            },
-            "textFill.color": {
-              "x": 1,
-              "y": 1,
-              "z": 1,
-              "w": 1
-            },
-            "textFill.texture": null,
-            "textFill.tileCount": 5,
-            "textFill.tileZone": {
-              "value": "Rect",
-              "type": "enum",
-              "enumType": "Editor.Components.TextFillTileZone",
-              "options": [
-                "Rect",
-                "Extents",
-                "Character",
-                "Screen"
-              ]
-            },
-            "textFill.textureStretch": {
-              "value": "FitWidth",
-              "type": "enum",
-              "enumType": "Editor.Components.StretchMode",
-              "options": [
-                "Fill",
-                "Fit",
-                "Stretch",
-                "FitHeight",
-                "FitWidth",
-                "FillAndCut"
-              ]
-            },
-            "textFill.id": "4245b4de-48fd-4611-aa6a-f7a3de4ac575",
-            "textFill.type": "TextFill",
-            "dropshadowSettings.enabled": false,
-            "dropshadowSettings.fill.mode": {
-              "value": "Solid",
-              "type": "enum",
-              "enumType": "Editor.Components.TextFillMode",
-              "options": [
-                "Solid",
-                "Texture"
-              ]
-            },
-            "dropshadowSettings.fill.color": {
-              "x": 0,
-              "y": 0,
-              "z": 0,
-              "w": 1
-            },
-            "dropshadowSettings.fill.texture": null,
-            "dropshadowSettings.fill.tileCount": 5,
-            "dropshadowSettings.fill.tileZone": {
-              "value": "Rect",
-              "type": "enum",
-              "enumType": "Editor.Components.TextFillTileZone",
-              "options": [
-                "Rect",
-                "Extents",
-                "Character",
-                "Screen"
-              ]
-            },
-            "dropshadowSettings.fill.textureStretch": {
-              "value": "FitWidth",
-              "type": "enum",
-              "enumType": "Editor.Components.StretchMode",
-              "options": [
-                "Fill",
-                "Fit",
-                "Stretch",
-                "FitHeight",
-                "FitWidth",
-                "FillAndCut"
-              ]
-            },
-            "dropshadowSettings.fill.id": "bbb8c4b1-985e-4bf6-b64a-3cea759d76e3",
-            "dropshadowSettings.fill.type": "TextFill",
-            "dropshadowSettings.offset": {
-              "x": 0.25,
-              "y": 0.25
-            },
-            "dropshadowSettings.id": "ffba47f9-6636-4d71-b777-e28e6bd6ef61",
-            "dropshadowSettings.type": "DropshadowSettings",
-            "outlineSettings.enabled": false,
-            "outlineSettings.fill.mode": {
-              "value": "Solid",
-              "type": "enum",
-              "enumType": "Editor.Components.TextFillMode",
-              "options": [
-                "Solid",
-                "Texture"
-              ]
-            },
-            "outlineSettings.fill.color": {
-              "x": 0,
-              "y": 0,
-              "z": 0,
-              "w": 1
-            },
-            "outlineSettings.fill.texture": null,
-            "outlineSettings.fill.tileCount": 5,
-            "outlineSettings.fill.tileZone": {
-              "value": "Rect",
-              "type": "enum",
-              "enumType": "Editor.Components.TextFillTileZone",
-              "options": [
-                "Rect",
-                "Extents",
-                "Character",
-                "Screen"
-              ]
-            },
-            "outlineSettings.fill.textureStretch": {
-              "value": "FitWidth",
-              "type": "enum",
-              "enumType": "Editor.Components.StretchMode",
-              "options": [
-                "Fill",
-                "Fit",
-                "Stretch",
-                "FitHeight",
-                "FitWidth",
-                "FillAndCut"
-              ]
-            },
-            "outlineSettings.fill.id": "9b26bc43-d283-47e5-98f2-c7c38875b469",
-            "outlineSettings.fill.type": "TextFill",
-            "outlineSettings.size": 0.25,
-            "outlineSettings.id": "3a246753-b158-4fb9-8c1f-27be6651298d",
-            "outlineSettings.type": "OutlineSettings",
-            "backgroundSettings.enabled": false,
-            "backgroundSettings.fill.mode": {
-              "value": "Solid",
-              "type": "enum",
-              "enumType": "Editor.Components.TextFillMode",
-              "options": [
-                "Solid",
-                "Texture"
-              ]
-            },
-            "backgroundSettings.fill.color": {
-              "x": 0,
-              "y": 0,
-              "z": 0,
-              "w": 1
-            },
-            "backgroundSettings.fill.texture": null,
-            "backgroundSettings.fill.tileCount": 5,
-            "backgroundSettings.fill.tileZone": {
-              "value": "Rect",
-              "type": "enum",
-              "enumType": "Editor.Components.TextFillTileZone",
-              "options": [
-                "Rect",
-                "Extents",
-                "Character",
-                "Screen"
-              ]
-            },
-            "backgroundSettings.fill.textureStretch": {
-              "value": "FitWidth",
-              "type": "enum",
-              "enumType": "Editor.Components.StretchMode",
-              "options": [
-                "Fill",
-                "Fit",
-                "Stretch",
-                "FitHeight",
-                "FitWidth",
-                "FillAndCut"
-              ]
-            },
-            "backgroundSettings.fill.id": "68916693-f868-4c32-afa8-4f826d126875",
-            "backgroundSettings.fill.type": "TextFill",
-            "backgroundSettings.margins.leftBottom": {
-              "x": 0,
-              "y": 0
-            },
-            "backgroundSettings.margins.rightTop": {
-              "x": 0,
-              "y": 0
-            },
-            "backgroundSettings.margins.left": 0,
-            "backgroundSettings.margins.right": 0,
-            "backgroundSettings.margins.top": 0,
-            "backgroundSettings.margins.bottom": 0,
-            "backgroundSettings.cornerRadius": 0,
-            "backgroundSettings.id": "098693a2-7a90-4527-96c0-0d2c7035e6c5",
-            "backgroundSettings.type": "BackgroundSettings",
-            "advancedLayout.extentsTarget": null,
-            "advancedLayout.letterSpacing": 0,
-            "advancedLayout.lineSpacing": 1,
-            "advancedLayout.capitalizationOverride": {
-              "value": "None",
-              "type": "enum",
-              "enumType": "Editor.Components.CapitalizationOverride",
-              "options": [
-                "None",
-                "AllUpper",
-                "AllLower"
-              ]
-            },
-            "advancedLayout.id": "06cfabfa-8633-43a0-b877-24fe77f67ff5",
-            "advancedLayout.type": "TextAdvancedLayout",
-            "sizeToFit": false,
-            "enableRichText": false,
-            "letterSpacing": 0,
-            "lineSpacing": 1,
-            "depthTest": false,
-            "twoSided": false,
-            "layoutRect.leftBottom": {
-              "x": -7.5,
-              "y": -2.25
-            },
-            "layoutRect.rightTop": {
-              "x": 7.5,
-              "y": 2.25
-            },
-            "layoutRect.left": -7.5,
-            "layoutRect.right": 7.5,
-            "layoutRect.top": 2.25,
-            "layoutRect.bottom": -2.25,
-            "worldSpaceRect.leftBottom": {
-              "x": -7.5,
-              "y": -2.25
-            },
-            "worldSpaceRect.rightTop": {
-              "x": 7.5,
-              "y": 2.25
-            },
-            "worldSpaceRect.left": -7.5,
-            "worldSpaceRect.right": 7.5,
-            "worldSpaceRect.top": 2.25,
-            "worldSpaceRect.bottom": -2.25,
-            "debugRenderLayoutRect": false,
-            "capitalizationOverride": {
-              "value": "None",
-              "type": "enum",
-              "enumType": "Editor.Components.CapitalizationOverride",
-              "options": [
-                "None",
-                "AllUpper",
-                "AllLower"
-              ]
-            },
-            "editable": false,
-            "showEditingPreview": true,
-            "touchHandler": null,
-            "stretchMode": {
-              "value": "Stretch",
-              "type": "enum",
-              "enumType": "Editor.Components.StretchMode",
-              "options": [
-                "Fill",
-                "Fit",
-                "Stretch",
-                "FitHeight",
-                "FitWidth",
-                "FillAndCut"
-              ]
-            },
-            "verticalAlignment": {
-              "value": "Center",
-              "type": "enum",
-              "enumType": "Editor.Alignment.Vertical",
-              "options": [
-                "Bottom",
-                "Center",
-                "Top"
-              ]
-            },
-            "horizontalAlignment": {
-              "value": "Center",
-              "type": "enum",
-              "enumType": "Editor.Alignment.Horizontal",
-              "options": [
-                "Left",
-                "Center",
-                "Right"
-              ]
-            },
-            "meshShadowMode": {
-              "value": "None",
-              "type": "enum",
-              "enumType": "Editor.Components.MeshShadowMode",
-              "options": [
-                "None",
-                "Caster",
-                "Receiver"
-              ]
-            },
-            "shadowColor": {
-              "x": 1,
-              "y": 1,
-              "z": 1,
-              "w": 1
-            },
-            "shadowDensity": 1,
-            "renderOrder": 0,
-            "name": "Text",
-            "enabled": true,
-            "sceneObject": "@sceneObject:Plaque",
-            "isPrefabInstanceRoot": false,
-            "hasPrefabChanges": false,
-            "id": "5f7ae390-179e-4587-966e-7aa8a8e21efa",
-            "type": "Text"
-          }
-        }
-      ]
-    },
-    {
       "id": "c73f811f-ce19-44a4-ab65-8251efce03f5",
       "name": "StoveBody",
       "enabled": true,
@@ -8102,7 +7721,7 @@
     },
     {
       "id": "4cc782ed-3124-496f-8ad3-d5ca22b756f4",
-      "name": "Pot1 Chip TEST",
+      "name": "Pot1 Chip 10min",
       "enabled": true,
       "parentId": "6dce0908-b3ea-4b6d-aca4-da5c0dfae30b",
       "transform": {
@@ -8220,7 +7839,7 @@
             "inputNames.11": "useFilteredPinch",
             "name": "Interactable",
             "enabled": true,
-            "sceneObject": "@sceneObject:Pot1 Chip TEST",
+            "sceneObject": "@sceneObject:Pot1 Chip 10min",
             "isPrefabInstanceRoot": false,
             "hasPrefabChanges": false,
             "id": "57e2e12e-a266-47cd-b9bb-2cef32eecad0",
@@ -8249,7 +7868,7 @@
             "worldSettings": null,
             "name": "Physics Collider",
             "enabled": true,
-            "sceneObject": "@sceneObject:Pot1 Chip TEST",
+            "sceneObject": "@sceneObject:Pot1 Chip 10min",
             "isPrefabInstanceRoot": false,
             "hasPrefabChanges": false,
             "id": "f6af48f5-57e8-47aa-af90-70e4699e7fb5",
@@ -8291,8 +7910,8 @@
             "mesh": "@asset:Plane.mesh",
             "blendShapesEnabled": true,
             "blendNormals": false,
-            "materials.0": "@asset:Burny/BurnyChipTest.mat",
-            "mainMaterial": "@asset:Burny/BurnyChipTest.mat",
+            "materials.0": "@asset:Burny/BurnyChip.mat",
+            "mainMaterial": "@asset:Burny/BurnyChip.mat",
             "stretchMode": {
               "value": "Stretch",
               "type": "enum",
@@ -8385,7 +8004,7 @@
           "name": "Text",
           "enabled": true,
           "properties": {
-            "text": "TEST 15s",
+            "text": "10 MIN",
             "font": null,
             "fontSource": null,
             "size": 48,
@@ -12398,7 +12017,7 @@
     },
     {
       "id": "aa01d6e3-57c3-4664-8baa-89cefae3dd11",
-      "name": "Pot2 Chip TEST",
+      "name": "Pot2 Chip 10min",
       "enabled": true,
       "parentId": "96b95024-afc1-4599-a2ac-f47b3e08fca6",
       "transform": {
@@ -12516,7 +12135,7 @@
             "inputNames.11": "useFilteredPinch",
             "name": "Interactable",
             "enabled": true,
-            "sceneObject": "@sceneObject:Pot2 Chip TEST",
+            "sceneObject": "@sceneObject:Pot2 Chip 10min",
             "isPrefabInstanceRoot": false,
             "hasPrefabChanges": false,
             "id": "cfa303c9-a20f-4979-9b7c-3f66eeae3670",
@@ -12545,7 +12164,7 @@
             "worldSettings": null,
             "name": "Physics Collider",
             "enabled": true,
-            "sceneObject": "@sceneObject:Pot2 Chip TEST",
+            "sceneObject": "@sceneObject:Pot2 Chip 10min",
             "isPrefabInstanceRoot": false,
             "hasPrefabChanges": false,
             "id": "22153417-d328-453c-8886-2e5d7f90daf9",
@@ -12587,8 +12206,8 @@
             "mesh": "@asset:Plane.mesh",
             "blendShapesEnabled": true,
             "blendNormals": false,
-            "materials.0": "@asset:Burny/BurnyChipTest.mat",
-            "mainMaterial": "@asset:Burny/BurnyChipTest.mat",
+            "materials.0": "@asset:Burny/BurnyChip.mat",
+            "mainMaterial": "@asset:Burny/BurnyChip.mat",
             "stretchMode": {
               "value": "Stretch",
               "type": "enum",
@@ -12681,7 +12300,7 @@
           "name": "Text",
           "enabled": true,
           "properties": {
-            "text": "TEST 15s",
+            "text": "10 MIN",
             "font": null,
             "fontSource": null,
             "size": 48,
@@ -16694,7 +16313,7 @@
     },
     {
       "id": "cb3cc894-256f-43e5-8fc6-f7fb976326df",
-      "name": "Pot3 Chip TEST",
+      "name": "Pot3 Chip 10min",
       "enabled": true,
       "parentId": "3a378d70-e70f-4c3f-8d95-a0c18bf3e800",
       "transform": {
@@ -16812,7 +16431,7 @@
             "inputNames.11": "useFilteredPinch",
             "name": "Interactable",
             "enabled": true,
-            "sceneObject": "@sceneObject:Pot3 Chip TEST",
+            "sceneObject": "@sceneObject:Pot3 Chip 10min",
             "isPrefabInstanceRoot": false,
             "hasPrefabChanges": false,
             "id": "6fdd3563-8818-4876-872f-2d289ee9f741",
@@ -16841,7 +16460,7 @@
             "worldSettings": null,
             "name": "Physics Collider",
             "enabled": true,
-            "sceneObject": "@sceneObject:Pot3 Chip TEST",
+            "sceneObject": "@sceneObject:Pot3 Chip 10min",
             "isPrefabInstanceRoot": false,
             "hasPrefabChanges": false,
             "id": "042219fd-876c-42ec-a88b-872124767981",
@@ -16883,8 +16502,8 @@
             "mesh": "@asset:Plane.mesh",
             "blendShapesEnabled": true,
             "blendNormals": false,
-            "materials.0": "@asset:Burny/BurnyChipTest.mat",
-            "mainMaterial": "@asset:Burny/BurnyChipTest.mat",
+            "materials.0": "@asset:Burny/BurnyChip.mat",
+            "mainMaterial": "@asset:Burny/BurnyChip.mat",
             "stretchMode": {
               "value": "Stretch",
               "type": "enum",
@@ -16977,7 +16596,7 @@
           "name": "Text",
           "enabled": true,
           "properties": {
-            "text": "TEST 15s",
+            "text": "10 MIN",
             "font": null,
             "fontSource": null,
             "size": 48,
@@ -20752,7 +20371,7 @@
             "text": "voice off",
             "font": null,
             "fontSource": null,
-            "size": 32,
+            "size": 40,
             "weight": null,
             "italic": null,
             "preferredStyle": "Regular",
@@ -21150,6 +20769,103 @@
             "hasPrefabChanges": false,
             "id": "9f6308a7-75cd-423a-960d-73854a1b4697",
             "type": "ScriptComponent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eeb55a5a-5276-4582-a997-e914375b74b5",
+      "name": "VoiceStatusBg",
+      "enabled": true,
+      "parentId": "c2ff193d-93e5-415b-8f54-e14036697cea",
+      "transform": {
+        "position": [
+          0,
+          0,
+          -0.20000000298023224
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "scale": [
+          11,
+          1,
+          3.4000000953674316
+        ]
+      },
+      "layers": 1,
+      "components": [
+        {
+          "id": "f09ac12b-59b8-4df4-ad18-0c8896451eb8",
+          "type": "RenderMeshVisual",
+          "name": "Render Mesh Visual",
+          "enabled": true,
+          "properties": {
+            "mesh": "@asset:Plane.mesh",
+            "blendShapesEnabled": true,
+            "blendNormals": false,
+            "materials.0": "@asset:Burny/BurnyChip.mat",
+            "mainMaterial": "@asset:Burny/BurnyChip.mat",
+            "stretchMode": {
+              "value": "Stretch",
+              "type": "enum",
+              "enumType": "Editor.Components.StretchMode",
+              "options": [
+                "Fill",
+                "Fit",
+                "Stretch",
+                "FitHeight",
+                "FitWidth",
+                "FillAndCut"
+              ]
+            },
+            "verticalAlignment": {
+              "value": "Center",
+              "type": "enum",
+              "enumType": "Editor.Alignment.Vertical",
+              "options": [
+                "Bottom",
+                "Center",
+                "Top"
+              ]
+            },
+            "horizontalAlignment": {
+              "value": "Center",
+              "type": "enum",
+              "enumType": "Editor.Alignment.Horizontal",
+              "options": [
+                "Left",
+                "Center",
+                "Right"
+              ]
+            },
+            "meshShadowMode": {
+              "value": "None",
+              "type": "enum",
+              "enumType": "Editor.Components.MeshShadowMode",
+              "options": [
+                "None",
+                "Caster",
+                "Receiver"
+              ]
+            },
+            "shadowColor": {
+              "x": 1,
+              "y": 1,
+              "z": 1,
+              "w": 1
+            },
+            "shadowDensity": 1,
+            "renderOrder": 0,
+            "name": "Render Mesh Visual",
+            "enabled": true,
+            "sceneObject": "@sceneObject:VoiceStatusBg",
+            "isPrefabInstanceRoot": false,
+            "hasPrefabChanges": false,
+            "id": "f09ac12b-59b8-4df4-ad18-0c8896451eb8",
+            "type": "RenderMeshVisual"
           }
         }
       ]
@@ -21772,21 +21488,19 @@
       "path": "Burny/BurnyChip.mat",
       "properties": {
         "passInfos.0.baseColor.value": {
-          "x": 0.15000000596046448,
-          "y": 0.44999998807907104,
-          "z": 0.8999999761581421,
-          "w": 1
+          "x": 0.07999999821186066,
+          "y": 0.09000000357627869,
+          "z": 0.12999999523162842,
+          "w": 0.6000000238418579
         },
         "passInfos.0.baseColor.label": "Base Color",
         "passInfos.0.ENABLE_BASE_TEX": {
-          "value": false,
+          "value": true,
           "isDefine": true,
           "type": "define",
           "label": "Base Texture"
         },
-        "passInfos.0.baseTex.value": null,
-        "passInfos.0.baseTex.hidden": true,
-        "passInfos.0.baseTex.enabledBy": "ENABLE_BASE_TEX",
+        "passInfos.0.baseTex.value.id": "6de42ff5-bcae-46a2-bcfd-296d9d41414a",
         "passInfos.0.baseTex.label": "Texture",
         "passInfos.0.Texture UV": {
           "value": "Mesh UV 0",
@@ -21869,14 +21583,8 @@
         "passInfos.0.alphaTestThreshold.min": 0,
         "passInfos.0.alphaTestThreshold.max": 1,
         "passInfos.0.Port_Default_N204": 1,
-        "passInfos.0.Port_Default_N369": {
-          "x": 1,
-          "y": 1,
-          "z": 1,
-          "w": 1
-        },
         "passInfos.0.PreviewEnabled": 0,
-        "passInfos.0.depthWrite": true,
+        "passInfos.0.depthWrite": false,
         "passInfos.0.depthTest": true,
         "passInfos.0.depthFunction": {
           "value": "LessEqual",
@@ -21905,7 +21613,7 @@
           ]
         },
         "passInfos.0.blendMode": {
-          "value": "Disabled",
+          "value": "Normal",
           "type": "enum",
           "enumType": "Editor.Assets.BlendMode",
           "options": [

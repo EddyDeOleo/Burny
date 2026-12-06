@@ -71,7 +71,7 @@ const NUMBER_WORDS: {[word: string]: number} = {
 }
 
 // Filler words stripped when extracting a control-command target.
-const FILLER_WORDS = ["the", "a", "an", "my", "please", "timer", "timers", "pot", "pots"]
+const FILLER_WORDS = ["the", "a", "an", "my", "please", "timer", "timers", "pot", "pots", "uh", "um"]
 
 @component
 export class BurnyVoiceListener extends BaseScriptComponent {
@@ -579,15 +579,17 @@ export class BurnyVoiceListener extends BaseScriptComponent {
       if (unitMinutes < 0) {
         continue
       }
-      const amount = this.parseAmount(tokens, u)
-      if (amount === null || amount <= 0) {
+      const amount = this.parseBoundedAmount(tokens, u, 0)
+      if (amount === null || amount.value <= 0) {
         continue
       }
-      const totalSeconds = Math.round(amount * unitMinutes * 60)
+      const totalSeconds = Math.round(amount.value * unitMinutes * 60)
       if (totalSeconds < 5 || totalSeconds > 7200) {
         continue
       }
-      return {minutes: totalSeconds / 60, food: this.parseFood(tokens, u)}
+      const after = this.parseFood(tokens, u)
+      const food = after !== "" ? after : this.parseFoodBefore(tokens, amount.start)
+      return {minutes: totalSeconds / 60, food}
     }
     return null
   }
@@ -603,12 +605,6 @@ export class BurnyVoiceListener extends BaseScriptComponent {
       return 1 / 60
     }
     return -1
-  }
-
-  /** Number immediately left of the unit: digits ("8") or words ("twenty five"). */
-  private parseAmount(tokens: string[], unitIndex: number): number | null {
-    const found = this.parseBoundedAmount(tokens, unitIndex, 0)
-    return found === null ? null : found.value
   }
 
   /**
@@ -664,12 +660,52 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     if (i < after.length && (after[i] === "the" || after[i] === "my" || after[i] === "some")) {
       i++
     }
-    let food = after.slice(i).join(" ").trim()
+    const kept: string[] = []
+    for (let j = i; j < after.length; j++) {
+      if (after[j] !== "uh" && after[j] !== "um") {
+        kept.push(after[j])
+      }
+    }
+    let food = kept.join(" ").trim()
     if (food.endsWith(" please")) {
       food = food.substring(0, food.length - " please".length).trim()
     }
     if (food.length === 0) {
       return ""
+    }
+    return food.substring(0, Math.min(food.length, 24))
+  }
+
+  /**
+   * Food before the duration ("for the pasta, five minutes"): words after
+   * "for" up to the amount. Only used when no food follows the unit.
+   */
+  private parseFoodBefore(tokens: string[], amountStart: number): string {
+    let forIdx = -1
+    for (let i = 0; i < amountStart; i++) {
+      if (tokens[i] === "for") {
+        forIdx = i
+        break
+      }
+    }
+    if (forIdx < 0) {
+      return ""
+    }
+    let food = ""
+    for (let i = forIdx + 1; i < amountStart; i++) {
+      const w = tokens[i]
+      if (
+        w === "the" ||
+        w === "my" ||
+        w === "some" ||
+        w === "a" ||
+        w === "an" ||
+        w === "uh" ||
+        w === "um"
+      ) {
+        continue
+      }
+      food = food === "" ? w : food + " " + w
     }
     return food.substring(0, Math.min(food.length, 24))
   }

@@ -1,7 +1,7 @@
 // Done criterion 4: the alert lands on the right pot.
-// Dimmer TEST 15s chip on pot A, longer timer on pot B; look at B when A
-// finishes: A flashes + chimes in view (amber last 10 s first), and pinching
-// A's finished ring dismisses it without affecting B.
+// 2min chip on pot A jumped to short time, longer timer on pot B; look at B
+// when A finishes: A flashes + chimes in view (amber last 10 s first), and
+// pinching A's finished ring dismisses it without affecting B.
 
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
@@ -18,11 +18,13 @@ export class BurnyAlertScenario extends Scenario {
     const interactor = new BurnyLeafInteractor()
     await sleep(1500)
 
-    // Real TEST chip on pot A, longer shared-entry timer on pot B.
+    // Real 2min chip on pot A jumped short, longer shared-entry timer on pot B.
     hooks.simulateGaze(0)
     await sleep(600)
-    await interactor.tapChip(0, "TEST")
+    await interactor.tapChip(0, "2min")
     expect(hooks.getPotState(0)).toBe("running")
+    hooks.setRemaining(0, 14)
+    await sleep(300)
     expect(hooks.getRemaining(0)).toBeLessThan(20)
     expect(hooks.getRemaining(0)).toBeGreaterThan(10)
     hooks.createTimer(1, 300)

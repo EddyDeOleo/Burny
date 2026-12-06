@@ -90,6 +90,8 @@ export class PotController extends BaseScriptComponent {
   private hatHopT: number = 0
   private editFlashT: number = 0 // edit confirmation window (delta in label)
   private editDelta: number = 0 // last edit delta, seconds (+add/-subtract)
+  private burnerMaterial: Material | null = null // per-pot clone for gaze highlight
+  private burnerBaseColor: vec4 = new vec4(0.12, 0.12, 0.15, 1)
 
   private detailFade: Fade | null = null
   private chipFade: Fade | null = null
@@ -123,6 +125,19 @@ export class PotController extends BaseScriptComponent {
     if (!isNull(this.hatObj)) {
       this.hatBase = this.hatObj.getTransform().getLocalPosition()
       this.hatObj.enabled = false // shown only while running (or mid-hop)
+    }
+    const burnerObj = findInScene("Burner" + (this.potIndex + 1))
+    if (!isNull(burnerObj)) {
+      const burnerVisual = burnerObj.getComponent(
+        "Component.RenderMeshVisual"
+      ) as RenderMeshVisual
+      if (!isNull(burnerVisual) && !isNull(burnerVisual.mainMaterial)) {
+        const cloned = burnerVisual.mainMaterial.clone()
+        burnerVisual.mainMaterial = cloned
+        const base = cloned.mainPass.baseColor
+        this.burnerBaseColor = new vec4(base.x, base.y, base.z, base.w)
+        this.burnerMaterial = cloned
+      }
     }
     if (!isNull(this.ringPivot)) {
       this.ringInteractable = this.ringPivot.getComponent(
@@ -360,6 +375,26 @@ export class PotController extends BaseScriptComponent {
         this.hideDetail(false)
       }
     }
+    this.syncBurnerHighlight()
+  }
+
+  /** Subtle gaze link: the gazed pot's base ring brightens while gazed. */
+  private syncBurnerHighlight(): void {
+    if (isNull(this.burnerMaterial)) {
+      return
+    }
+    if (this.gazed) {
+      const b = this.burnerBaseColor
+      this.burnerMaterial.mainPass.baseColor = new vec4(
+        Math.min(1, b.x * 2.2),
+        Math.min(1, b.y * 2.2),
+        Math.min(1, b.z * 2.2),
+        1
+      )
+    } else {
+      const b = this.burnerBaseColor
+      this.burnerMaterial.mainPass.baseColor = new vec4(b.x, b.y, b.z, b.w)
+    }
   }
 
   /** Voice "how much is left?" forces the detail label ~4 s on this pot. */
@@ -461,7 +496,7 @@ export class PotController extends BaseScriptComponent {
     if (chipName.indexOf("2min") >= 0) return 120
     if (chipName.indexOf("5min") >= 0) return 300
     if (chipName.indexOf("8min") >= 0) return 480
-    if (chipName.indexOf("TEST") >= 0) return 15
+    if (chipName.indexOf("10min") >= 0) return 600
     return -1
   }
 
