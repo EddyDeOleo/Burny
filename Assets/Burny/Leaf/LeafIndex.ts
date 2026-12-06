@@ -15,6 +15,9 @@ import {BurnyVoiceParserScenario} from "./BurnyVoiceParserScenario"
 import {BurnyTogetherPlanScenario} from "./BurnyTogetherPlanScenario"
 import {BurnyTogetherStartScenario} from "./BurnyTogetherStartScenario"
 import {BurnyTogetherReadyScenario} from "./BurnyTogetherReadyScenario"
+import {BurnyVoiceWakeScenario} from "./BurnyVoiceWakeScenario"
+import {BurnyVoiceMuteScenario} from "./BurnyVoiceMuteScenario"
+import {BurnyVoiceRestartScenario} from "./BurnyVoiceRestartScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -32,6 +35,9 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "burny-voice-parser", typename: BurnyVoiceParserScenario.getTypeName()},
     {id: "burny-together-plan", typename: BurnyTogetherPlanScenario.getTypeName()},
     {id: "burny-together-start", typename: BurnyTogetherStartScenario.getTypeName()},
-    {id: "burny-together-ready", typename: BurnyTogetherReadyScenario.getTypeName()}
+    {id: "burny-together-ready", typename: BurnyTogetherReadyScenario.getTypeName()},
+    {id: "burny-voice-wake", typename: BurnyVoiceWakeScenario.getTypeName()},
+    {id: "burny-voice-mute", typename: BurnyVoiceMuteScenario.getTypeName()},
+    {id: "burny-voice-restart", typename: BurnyVoiceRestartScenario.getTypeName()}
   ]
 }

@@ -4,6 +4,7 @@
 
 import {PotController, resetBurnySession} from "./PotController"
 import {BurnyGaze} from "./BurnyGaze"
+import {BurnyVoiceListener} from "./BurnyVoiceListener"
 import {findInScene} from "./BurnyUtil"
 
 @component
@@ -133,9 +134,28 @@ export class BurnyTestHooks extends BaseScriptComponent {
     }
   }
 
-  /** Deterministic session start (hint/session flags cleared). */
+  /**
+   * Deterministic session start (hint/session flags cleared). Also puts
+   * voice in manual test mode: no autostart, no wake word, any live session
+   * stopped — every scenario calls this first, so all runs are deterministic.
+   */
   resetSession(): void {
     resetBurnySession()
+    this.setVoiceHandsFree(false)
+  }
+
+  /** Config switch for voice tests: hands-free (autostart + wake word) or not. */
+  setVoiceHandsFree(on: boolean): void {
+    const root = findInScene("BurnyRoot")
+    if (isNull(root)) {
+      return
+    }
+    const listener = root.getComponent(
+      BurnyVoiceListener.getTypeName()
+    ) as BurnyVoiceListener
+    if (!isNull(listener)) {
+      listener.setHandsFree(on)
+    }
   }
 
   /** Return gaze to the live camera path. */

@@ -1,9 +1,12 @@
-// BurnyVoiceListener: gated real speech recognition (LensStudio:AsrModule).
-// - NO AUTOSTART: OnStartEvent only wires the mic toggle button. A session
-//   starts only behind an explicit user action: pinching the VoiceMic toggle
-//   button (or calling startListening() from another script). Each start
-//   builds fresh transcription options, so one session owns one options
-//   object (this also lets LEAF's LeafVoiceInteractor capture sessions).
+// BurnyVoiceListener: hands-free real speech recognition (LensStudio:AsrModule).
+// - Hands-free by default: autostarts on lens start, parses only final
+//   transcripts starting with the "Burny" wake word, restarts dead sessions
+//   with backoff + limit, and shows state on a discreet world-anchored
+//   indicator. Mute by pinch or "Burny, stop listening"; unmute by pinch.
+// - Manual legacy mode (tests): no autostart, no wake word, VOICE pinch
+//   starts/stops. setHandsFree(false) switches modes and stops any session.
+// - Each start builds fresh transcription options, so one session owns one
+//   options object (this also lets LEAF's LeafVoiceInteractor capture them).
 // - Final transcripts only are parsed into the existing BurnyVoice methods
 //   (create / query / pause / resume / cancel / dismiss / start-all) — the
 //   same shared entries the pinch gestures use.
@@ -19,6 +22,18 @@ import {findInScene} from "./BurnyUtil"
 const SILENCE_UNTIL_FINAL_MS = 800
 const LABEL_IDLE = "VOICE"
 const LABEL_LISTENING = "LISTENING"
+const LABEL_MUTED = "MUTED"
+const STATUS_MSG_SECONDS = 4
+const RESTART_BACKOFF_S = 1.5
+const MAX_RESTARTS = 3
+
+// Wake word + the variants ASR returns for accented "Burny" (observed:
+// Barney, Burney, Burning; Bernie is the same single-vowel confusion).
+// ASR also splits it across words ("Bar nie ..."), rejoined below.
+const WAKE_WORDS = ["burny", "barney", "bernie", "burney", "burning"]
+const WAKE_TEST = new RegExp("^(" + WAKE_WORDS.join("|") + ")(\\s|$)")
+const WAKE_STRIP = new RegExp("^(" + WAKE_WORDS.join("|") + ")\\s*")
+const WAKE_SPLIT_FIX = /^bar nie\b/
 const HINT_TEXT = "Didn't catch that"
 const HINT_SECONDS = 2.2
 const HINT_FADE = 0.5
@@ -65,6 +80,12 @@ export class BurnyVoiceListener extends BaseScriptComponent {
   private micLabel: Text | null = null
   private hintUntil: number = 0
   private labelSize: number = 48
+  private handsFree: boolean = true
+  private muted: boolean = false
+  private restarts: number = 0
+  private restartAt: number = 0
+  private statusLabel: Text | null = null
+  private statusMsgUntil: number = 0
 
   onAwake(): void {
     try {
@@ -78,9 +99,12 @@ export class BurnyVoiceListener extends BaseScriptComponent {
   }
 
   private onStartLocal(): void {
-    // Mic toggle wiring only — no startTranscribing here (no autostart).
     this.wireMicToggle()
-    print("[Burny] voice listener ready (mic idle — pinch VOICE to start listening)")
+    this.wireIndicator()
+    this.autoStart()
+    this.refreshMicLabel()
+    this.updateStatusText()
+    print("[Burny] voice listener ready (hands-free — say \"Burny, ...\")")
   }
 
   private onDestroyLocal(): void {
@@ -90,7 +114,7 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     }
   }
 
-  /** Explicit user action: start a transcription session (mic toggle calls this). */
+  /** Manual start (caller-gated): begin a transcription session. */
   startListening(): void {
     if (isNull(this.asrModule)) {
       print("[Burny] voice: speech recognition unavailable in this session")
@@ -99,6 +123,18 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     if (this.listening) {
       return
     }
+    if (!this.beginSession()) {
+      return
+    }
+    this.listening = true
+    this.refreshMicLabel()
+    this.updateStatusText()
+    print("[Burny] voice: listening — speak a command "
+      + "(\"eight minutes for the rice\" / \"how much is left?\")")
+  }
+
+  /** Shared session setup: fresh options per session; false when it throws. */
+  private beginSession(): boolean {
     try {
       const options = AsrModule.AsrTranscriptionOptions.create()
       options.silenceUntilTerminationMs = SILENCE_UNTIL_FINAL_MS
@@ -110,14 +146,11 @@ export class BurnyVoiceListener extends BaseScriptComponent {
         (code: AsrModule.AsrStatusCode) => this.onTranscriptionError(code)
       )
       this.asrModule.startTranscribing(options)
+      return true
     } catch (e) {
       print("[Burny] voice: startTranscribing failed (" + e + ")")
-      return
+      return false
     }
-    this.listening = true
-    this.setMicLabel(LABEL_LISTENING)
-    print("[Burny] voice: listening — speak a command "
-      + "(\"eight minutes for the rice\" / \"how much is left?\")")
   }
 
   /** Explicit user action: stop the transcription session. */
@@ -126,7 +159,8 @@ export class BurnyVoiceListener extends BaseScriptComponent {
       return
     }
     this.listening = false
-    this.setMicLabel(LABEL_IDLE)
+    this.refreshMicLabel()
+    this.updateStatusText()
     if (!isNull(this.asrModule)) {
       try {
         this.asrModule.stopTranscribing()
@@ -151,6 +185,80 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     return this.listening
   }
 
+  /**
+   * Config switch (tests use this): true = hands-free (autostart + wake
+   * word), false = manual legacy mode (VOICE toggle, no wake word).
+   */
+  setHandsFree(on: boolean): void {
+    this.handsFree = on
+    this.muted = false
+    this.restartAt = 0
+    this.restarts = 0
+    if (!on && this.listening && !isNull(this.asrModule)) {
+      this.listening = false
+      try {
+        this.asrModule.stopTranscribing()
+      } catch (e) {
+        // already down; nothing to stop
+      }
+    }
+    if (on) {
+      this.autoStart()
+    }
+    this.refreshMicLabel()
+    this.updateStatusText()
+    print("[Burny] voice: hands-free " + (on ? "ON" : "off"))
+  }
+
+  /** Hands-free autostart (sign-in/internet failures idle with a message). */
+  private autoStart(): void {
+    if (!this.handsFree || this.listening || this.muted) {
+      return
+    }
+    if (isNull(this.asrModule)) {
+      return
+    }
+    if (!this.beginSession()) {
+      return
+    }
+    this.listening = true
+    this.refreshMicLabel()
+    this.updateStatusText()
+    print("[Burny] voice: auto-started listening (say \"Burny, ...\")")
+  }
+
+  /** Hands-free mute toggle (pinch). Muting stops the mic; unmuting restarts. */
+  private toggleMute(): void {
+    if (this.muted) {
+      this.muted = false
+      this.restarts = 0
+      this.restartAt = 0
+      this.autoStart()
+      print("[Burny] voice: unmuted")
+    } else {
+      this.muted = true
+      this.restartAt = 0
+      if (this.listening && !isNull(this.asrModule)) {
+        this.listening = false
+        try {
+          this.asrModule.stopTranscribing()
+        } catch (e) {
+          // already down; nothing to stop
+        }
+      }
+      print("[Burny] voice: muted (pinch mic to unmute)")
+    }
+    this.refreshMicLabel()
+    this.updateStatusText()
+  }
+
+  /** "Burny, stop listening": mute only (unmuting is pinch-only). */
+  private muteFromVoice(): void {
+    if (!this.muted) {
+      this.toggleMute()
+    }
+  }
+
   private onTranscription(e: AsrModule.TranscriptionUpdateEvent): void {
     if (isNull(e) || !e.isFinal) {
       return // partials churn; commands are parsed from finals only
@@ -159,28 +267,47 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     if (isNull(text) || text.trim().length === 0) {
       return
     }
-    print("[Burny] voice heard (final): \"" + text + "\"")
+    if (this.muted) {
+      return // muted: deaf, not even logging
+    }
+    this.restarts = 0 // proof of life: the session is healthy
     this.handleFinalTranscript(text)
   }
 
   private onTranscriptionError(code: AsrModule.AsrStatusCode): void {
-    // The session is dead after an error: drop back to idle; the user can
-    // toggle the mic again once the cause is fixed.
+    // The session is dead after an error. Auth/internet failures idle with a
+    // brief message; other errors restart (hands-free) with backoff + limit.
     this.listening = false
-    this.setMicLabel(LABEL_IDLE)
+    this.refreshMicLabel()
+    this.updateStatusText()
     if (code === AsrModule.AsrStatusCode.Unauthenticated) {
       print("[Burny] voice error: not signed in — sign in to Snap in "
-        + "Lens Studio (My Lenses > Login), then pinch VOICE again")
-    } else if (code === AsrModule.AsrStatusCode.NoInternet) {
-      print("[Burny] voice error: no internet — ASR streams audio, "
-        + "reconnect and pinch VOICE again")
-    } else {
-      print("[Burny] voice error: transcription failed (code " + code + ")")
+        + "Lens Studio (My Lenses > Login)")
+      this.showStatusMessage("sign in for voice")
+      return
     }
+    if (code === AsrModule.AsrStatusCode.NoInternet) {
+      print("[Burny] voice error: no internet — ASR streams audio")
+      this.showStatusMessage("no internet: voice off")
+      return
+    }
+    print("[Burny] voice error: transcription failed (code " + code + ")")
+    if (!this.handsFree || this.muted) {
+      return
+    }
+    if (this.restarts >= MAX_RESTARTS) {
+      print("[Burny] voice: restart limit reached — idle")
+      this.showStatusMessage("voice unavailable")
+      return
+    }
+    this.restarts++
+    this.restartAt = getTime() + RESTART_BACKOFF_S
+    print("[Burny] voice: restarting session ("
+      + this.restarts + "/" + MAX_RESTARTS + ")")
   }
 
   private handleFinalTranscript(text: string): void {
-    const norm = text
+    let norm = text
       .toLowerCase()
       .replace(/[^a-z0-9 ]/g, " ")
       .replace(/ +/g, " ")
@@ -188,6 +315,15 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     if (norm.length === 0) {
       return
     }
+    if (this.handsFree) {
+      norm = norm.replace(WAKE_SPLIT_FIX, "barney")
+      if (!WAKE_TEST.test(norm)) {
+        print("[Burny] voice heard (final, no wake word): \"" + text + "\"")
+        return // no wake word: ignored (logged for diagnosis)
+      }
+      norm = norm.replace(WAKE_STRIP, "")
+    }
+    print("[Burny] voice heard (final): \"" + text + "\"")
     const voice = this.getVoice()
     if (isNull(voice)) {
       print("[Burny] voice listener: BurnyVoice not found on BurnyRoot")
@@ -203,9 +339,11 @@ export class BurnyVoiceListener extends BaseScriptComponent {
       } else if (control.action === "resume") {
         ok = voice.voiceResume(control.target)
       } else if (control.action === "cancel") {
-        ok = voice.voiceCancel(control.target)
+        ok = voice.voiceCancel(control.target, this.handsFree)
       } else if (control.action === "dismiss") {
         ok = voice.voiceDismiss(control.target)
+      } else if (control.action === "mute") {
+        this.muteFromVoice()
       } else {
         ok = voice.voiceStartAll()
       }
@@ -243,13 +381,16 @@ export class BurnyVoiceListener extends BaseScriptComponent {
    */
   private parseControl(
     norm: string
-  ): {action: "pause" | "resume" | "cancel" | "dismiss" | "startAll", target: VoiceTarget} | null {
+  ): {action: "pause" | "resume" | "cancel" | "dismiss" | "startAll" | "mute", target: VoiceTarget} | null {
     if (norm.indexOf("start all") >= 0 || norm.indexOf("finish together") >= 0) {
       return {action: "startAll", target: {kind: "gazed"}}
     }
+    if (this.handsFree && norm.indexOf("stop listening") >= 0) {
+      return {action: "mute", target: {kind: "gazed"}}
+    }
     const tokens = norm.split(" ")
     const has = (w: string): boolean => tokens.indexOf(w) >= 0
-    let action: "pause" | "resume" | "cancel" | "dismiss" | "startAll" | null = null
+    let action: "pause" | "resume" | "cancel" | "dismiss" | "startAll" | "mute" | null = null
     let verbs: string[] = []
     if (has("cancel") || has("remove") || (has("turn") && has("off"))) {
       action = "cancel"
@@ -416,7 +557,13 @@ export class BurnyVoiceListener extends BaseScriptComponent {
       print("[Burny] voice listener: VoiceMic has no Interactable")
       return
     }
-    inter.onTriggerStart.add(() => this.toggleListening())
+    inter.onTriggerStart.add(() => {
+      if (this.handsFree) {
+        this.toggleMute()
+      } else {
+        this.toggleListening()
+      }
+    })
     inter.onHoverEnter.add(() => {
       mic.getTransform().setLocalScale(new vec3(1.15, 1.15, 1.15))
     })
@@ -464,6 +611,56 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     this.hintUntil = getTime() + HINT_SECONDS
   }
 
+  /** Button label for the current mode/state (hint-expiry and transitions). */
+  private baseLabel(): string {
+    if (this.handsFree) {
+      return this.muted ? LABEL_MUTED : LABEL_IDLE
+    }
+    return this.listening ? LABEL_LISTENING : LABEL_IDLE
+  }
+
+  private refreshMicLabel(): void {
+    this.setMicLabel(this.baseLabel())
+  }
+
+  /** Discreet world-anchored status line: listening / muted / voice off. */
+  private updateStatusText(): void {
+    if (isNull(this.statusLabel)) {
+      return
+    }
+    if (this.statusMsgUntil > 0) {
+      return // brief message showing; expiry restores the state line
+    }
+    this.statusLabel.text = this.muted
+      ? "muted"
+      : this.listening
+        ? "listening"
+        : "voice off"
+  }
+
+  /** Brief status message (sign-in / internet / unavailable); reverts itself. */
+  private showStatusMessage(text: string): void {
+    if (isNull(this.statusLabel)) {
+      return
+    }
+    this.statusLabel.text = text
+    this.statusMsgUntil = getTime() + STATUS_MSG_SECONDS
+  }
+
+  private wireIndicator(): void {
+    const status = findInScene("VoiceStatus")
+    if (isNull(status)) {
+      print("[Burny] voice listener: VoiceStatus indicator not in scene")
+      return
+    }
+    const label = status.getComponent("Component.Text") as Text
+    if (isNull(label)) {
+      print("[Burny] voice listener: VoiceStatus has no Text")
+      return
+    }
+    this.statusLabel = label
+  }
+
   private setLabelAlpha(a: number): void {
     if (isNull(this.micLabel)) {
       return
@@ -472,17 +669,46 @@ export class BurnyVoiceListener extends BaseScriptComponent {
   }
 
   private onUpdateLocal(): void {
+    this.updateHint()
+    this.updateStatusMessage()
+    this.updateRestart()
+  }
+
+  private updateHint(): void {
     if (this.hintUntil <= 0 || isNull(this.micLabel)) {
       return
     }
     const left = this.hintUntil - getTime()
     if (left <= 0) {
       this.hintUntil = 0
-      this.setMicLabel(this.listening ? LABEL_LISTENING : LABEL_IDLE)
+      this.refreshMicLabel()
       return
     }
     if (left < HINT_FADE) {
       this.setLabelAlpha(Math.max(0, left / HINT_FADE))
+    }
+  }
+
+  private updateStatusMessage(): void {
+    if (this.statusMsgUntil <= 0) {
+      return
+    }
+    if (getTime() >= this.statusMsgUntil) {
+      this.statusMsgUntil = 0
+      this.updateStatusText()
+    }
+  }
+
+  private updateRestart(): void {
+    if (
+      this.handsFree &&
+      !this.muted &&
+      !this.listening &&
+      this.restartAt > 0 &&
+      getTime() >= this.restartAt
+    ) {
+      this.restartAt = 0
+      this.autoStart()
     }
   }
 

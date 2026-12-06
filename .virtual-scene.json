@@ -20720,6 +20720,441 @@
       ]
     },
     {
+      "id": "c2ff193d-93e5-415b-8f54-e14036697cea",
+      "name": "VoiceStatus",
+      "enabled": true,
+      "parentId": "6409f418-fae3-416b-a7e2-9c874ec6fed5",
+      "transform": {
+        "position": [
+          0,
+          70,
+          -35
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "layers": 1,
+      "components": [
+        {
+          "id": "1dbd0555-d9ac-4a76-acb0-3bd3b1a37e53",
+          "type": "Text",
+          "name": "Text",
+          "enabled": true,
+          "properties": {
+            "text": "voice off",
+            "font": null,
+            "fontSource": null,
+            "size": 32,
+            "weight": null,
+            "italic": null,
+            "preferredStyle": "Regular",
+            "verticalOverflow": {
+              "value": "Overflow",
+              "type": "enum",
+              "enumType": "Editor.Components.VerticalOverflow",
+              "options": [
+                "Overflow",
+                "Truncate",
+                "Shrink"
+              ]
+            },
+            "horizontalOverflow": {
+              "value": "Overflow",
+              "type": "enum",
+              "enumType": "Editor.Components.HorizontalOverflow",
+              "options": [
+                "Overflow",
+                "Truncate",
+                "TruncateFront",
+                "Wrap",
+                "Ellipsis",
+                "EllipsisFront",
+                "Shrink"
+              ]
+            },
+            "textFill.mode": {
+              "value": "Solid",
+              "type": "enum",
+              "enumType": "Editor.Components.TextFillMode",
+              "options": [
+                "Solid",
+                "Texture"
+              ]
+            },
+            "textFill.color": {
+              "x": 1,
+              "y": 1,
+              "z": 1,
+              "w": 1
+            },
+            "textFill.texture": null,
+            "textFill.tileCount": 5,
+            "textFill.tileZone": {
+              "value": "Rect",
+              "type": "enum",
+              "enumType": "Editor.Components.TextFillTileZone",
+              "options": [
+                "Rect",
+                "Extents",
+                "Character",
+                "Screen"
+              ]
+            },
+            "textFill.textureStretch": {
+              "value": "FitWidth",
+              "type": "enum",
+              "enumType": "Editor.Components.StretchMode",
+              "options": [
+                "Fill",
+                "Fit",
+                "Stretch",
+                "FitHeight",
+                "FitWidth",
+                "FillAndCut"
+              ]
+            },
+            "textFill.id": "2e4dd644-34d7-4144-8059-9e2fce99ebc6",
+            "textFill.type": "TextFill",
+            "dropshadowSettings.enabled": false,
+            "dropshadowSettings.fill.mode": {
+              "value": "Solid",
+              "type": "enum",
+              "enumType": "Editor.Components.TextFillMode",
+              "options": [
+                "Solid",
+                "Texture"
+              ]
+            },
+            "dropshadowSettings.fill.color": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "w": 1
+            },
+            "dropshadowSettings.fill.texture": null,
+            "dropshadowSettings.fill.tileCount": 5,
+            "dropshadowSettings.fill.tileZone": {
+              "value": "Rect",
+              "type": "enum",
+              "enumType": "Editor.Components.TextFillTileZone",
+              "options": [
+                "Rect",
+                "Extents",
+                "Character",
+                "Screen"
+              ]
+            },
+            "dropshadowSettings.fill.textureStretch": {
+              "value": "FitWidth",
+              "type": "enum",
+              "enumType": "Editor.Components.StretchMode",
+              "options": [
+                "Fill",
+                "Fit",
+                "Stretch",
+                "FitHeight",
+                "FitWidth",
+                "FillAndCut"
+              ]
+            },
+            "dropshadowSettings.fill.id": "283a0664-3a31-47b8-9656-dee71b22375a",
+            "dropshadowSettings.fill.type": "TextFill",
+            "dropshadowSettings.offset": {
+              "x": 0.25,
+              "y": 0.25
+            },
+            "dropshadowSettings.id": "a560b154-d852-40ea-b7ae-df392b1ce75c",
+            "dropshadowSettings.type": "DropshadowSettings",
+            "outlineSettings.enabled": false,
+            "outlineSettings.fill.mode": {
+              "value": "Solid",
+              "type": "enum",
+              "enumType": "Editor.Components.TextFillMode",
+              "options": [
+                "Solid",
+                "Texture"
+              ]
+            },
+            "outlineSettings.fill.color": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "w": 1
+            },
+            "outlineSettings.fill.texture": null,
+            "outlineSettings.fill.tileCount": 5,
+            "outlineSettings.fill.tileZone": {
+              "value": "Rect",
+              "type": "enum",
+              "enumType": "Editor.Components.TextFillTileZone",
+              "options": [
+                "Rect",
+                "Extents",
+                "Character",
+                "Screen"
+              ]
+            },
+            "outlineSettings.fill.textureStretch": {
+              "value": "FitWidth",
+              "type": "enum",
+              "enumType": "Editor.Components.StretchMode",
+              "options": [
+                "Fill",
+                "Fit",
+                "Stretch",
+                "FitHeight",
+                "FitWidth",
+                "FillAndCut"
+              ]
+            },
+            "outlineSettings.fill.id": "fbf09651-70c1-4e24-9dfb-fd707f7e2fbd",
+            "outlineSettings.fill.type": "TextFill",
+            "outlineSettings.size": 0.25,
+            "outlineSettings.id": "f38d53e6-f820-4e05-aaa9-513e033f16af",
+            "outlineSettings.type": "OutlineSettings",
+            "backgroundSettings.enabled": false,
+            "backgroundSettings.fill.mode": {
+              "value": "Solid",
+              "type": "enum",
+              "enumType": "Editor.Components.TextFillMode",
+              "options": [
+                "Solid",
+                "Texture"
+              ]
+            },
+            "backgroundSettings.fill.color": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "w": 1
+            },
+            "backgroundSettings.fill.texture": null,
+            "backgroundSettings.fill.tileCount": 5,
+            "backgroundSettings.fill.tileZone": {
+              "value": "Rect",
+              "type": "enum",
+              "enumType": "Editor.Components.TextFillTileZone",
+              "options": [
+                "Rect",
+                "Extents",
+                "Character",
+                "Screen"
+              ]
+            },
+            "backgroundSettings.fill.textureStretch": {
+              "value": "FitWidth",
+              "type": "enum",
+              "enumType": "Editor.Components.StretchMode",
+              "options": [
+                "Fill",
+                "Fit",
+                "Stretch",
+                "FitHeight",
+                "FitWidth",
+                "FillAndCut"
+              ]
+            },
+            "backgroundSettings.fill.id": "bfe2eb13-5619-4005-8c59-4e6050179ec3",
+            "backgroundSettings.fill.type": "TextFill",
+            "backgroundSettings.margins.leftBottom": {
+              "x": 0,
+              "y": 0
+            },
+            "backgroundSettings.margins.rightTop": {
+              "x": 0,
+              "y": 0
+            },
+            "backgroundSettings.margins.left": 0,
+            "backgroundSettings.margins.right": 0,
+            "backgroundSettings.margins.top": 0,
+            "backgroundSettings.margins.bottom": 0,
+            "backgroundSettings.cornerRadius": 0,
+            "backgroundSettings.id": "937558ad-4e7c-4b7d-a51b-5ee39acddac2",
+            "backgroundSettings.type": "BackgroundSettings",
+            "advancedLayout.extentsTarget": null,
+            "advancedLayout.letterSpacing": 0,
+            "advancedLayout.lineSpacing": 1,
+            "advancedLayout.capitalizationOverride": {
+              "value": "None",
+              "type": "enum",
+              "enumType": "Editor.Components.CapitalizationOverride",
+              "options": [
+                "None",
+                "AllUpper",
+                "AllLower"
+              ]
+            },
+            "advancedLayout.id": "e3cc8c0c-2ec7-4ca3-bf5e-cb7d4fa823d0",
+            "advancedLayout.type": "TextAdvancedLayout",
+            "sizeToFit": false,
+            "enableRichText": false,
+            "letterSpacing": 0,
+            "lineSpacing": 1,
+            "depthTest": false,
+            "twoSided": false,
+            "layoutRect.leftBottom": {
+              "x": -7.5,
+              "y": -2.25
+            },
+            "layoutRect.rightTop": {
+              "x": 7.5,
+              "y": 2.25
+            },
+            "layoutRect.left": -7.5,
+            "layoutRect.right": 7.5,
+            "layoutRect.top": 2.25,
+            "layoutRect.bottom": -2.25,
+            "worldSpaceRect.leftBottom": {
+              "x": -7.5,
+              "y": -2.25
+            },
+            "worldSpaceRect.rightTop": {
+              "x": 7.5,
+              "y": 2.25
+            },
+            "worldSpaceRect.left": -7.5,
+            "worldSpaceRect.right": 7.5,
+            "worldSpaceRect.top": 2.25,
+            "worldSpaceRect.bottom": -2.25,
+            "debugRenderLayoutRect": false,
+            "capitalizationOverride": {
+              "value": "None",
+              "type": "enum",
+              "enumType": "Editor.Components.CapitalizationOverride",
+              "options": [
+                "None",
+                "AllUpper",
+                "AllLower"
+              ]
+            },
+            "editable": false,
+            "showEditingPreview": true,
+            "touchHandler": null,
+            "stretchMode": {
+              "value": "Stretch",
+              "type": "enum",
+              "enumType": "Editor.Components.StretchMode",
+              "options": [
+                "Fill",
+                "Fit",
+                "Stretch",
+                "FitHeight",
+                "FitWidth",
+                "FillAndCut"
+              ]
+            },
+            "verticalAlignment": {
+              "value": "Center",
+              "type": "enum",
+              "enumType": "Editor.Alignment.Vertical",
+              "options": [
+                "Bottom",
+                "Center",
+                "Top"
+              ]
+            },
+            "horizontalAlignment": {
+              "value": "Center",
+              "type": "enum",
+              "enumType": "Editor.Alignment.Horizontal",
+              "options": [
+                "Left",
+                "Center",
+                "Right"
+              ]
+            },
+            "meshShadowMode": {
+              "value": "None",
+              "type": "enum",
+              "enumType": "Editor.Components.MeshShadowMode",
+              "options": [
+                "None",
+                "Caster",
+                "Receiver"
+              ]
+            },
+            "shadowColor": {
+              "x": 1,
+              "y": 1,
+              "z": 1,
+              "w": 1
+            },
+            "shadowDensity": 1,
+            "renderOrder": 0,
+            "name": "Text",
+            "enabled": true,
+            "sceneObject": "@sceneObject:VoiceStatus",
+            "isPrefabInstanceRoot": false,
+            "hasPrefabChanges": false,
+            "id": "1dbd0555-d9ac-4a76-acb0-3bd3b1a37e53",
+            "type": "Text"
+          }
+        },
+        {
+          "id": "9f6308a7-75cd-423a-960d-73854a1b4697",
+          "type": "ScriptComponent",
+          "name": "Billboard",
+          "enabled": true,
+          "properties": {
+            "_axisEasing": {
+              "isScriptInput": true,
+              "value": "{x: 1, y: 1, z: 1}",
+              "type": "vec3",
+              "uiInfo": "{\"label\":\"Axis Easing\", \"hint\":\"Controls how fast the object rotates around each axis to follow camera movement. Configurable per axis (X,Y,Z) where higher values (1.0) create instant following, while lower values (0.1) create a delayed, smoother follow effect.\"}",
+              "defaultValue": "{1,1,1}"
+            },
+            "_axisBufferDegrees": {
+              "isScriptInput": true,
+              "value": "{x: 0, y: 0, z: 0}",
+              "type": "vec3",
+              "uiInfo": "{\"label\":\"Axis Buffer Degrees\", \"hint\":\"Defines a threshold in degrees before rotation is applied for each axis. The object only rotates when the angle between its orientation and the camera exceeds this buffer, preventing small unwanted movements. Larger values create more stable objects that rotate less frequently.\"}",
+              "defaultValue": "{0,0,0}"
+            },
+            "_xAxisEnabled": {
+              "isScriptInput": true,
+              "value": false,
+              "type": "bool",
+              "uiInfo": "{\"label\":\"X Axis Enabled\", \"hint\":\"Enables pitch rotation of the object to face the camera. When enabled, the object rotates around its X-axis to maintain camera orientation.\"}"
+            },
+            "_yAxisEnabled": {
+              "isScriptInput": true,
+              "value": true,
+              "type": "bool",
+              "uiInfo": "{\"label\":\"Y Axis Enabled\", \"hint\":\"Enables yaw rotation of the object to face the camera. When enabled, the object rotates around its Y-axis to track camera position.\"}",
+              "defaultValue": "true"
+            },
+            "_zAxisEnabled": {
+              "isScriptInput": true,
+              "value": false,
+              "type": "bool",
+              "uiInfo": "{\"label\":\"Z Axis Enabled\", \"hint\":\"Enables roll rotation of the object to align with camera orientation. When enabled, the object rotates around its Z-axis to match camera's up direction.\"}"
+            },
+            "scriptAsset": "@asset:Packages/SpectaclesInteractionKit.lspkg/Components/Interaction/Billboard/Billboard.ts",
+            "inputNames.0": "_axisBufferDegrees",
+            "inputNames.1": "_axisEasing",
+            "inputNames.2": "_xAxisEnabled",
+            "inputNames.3": "_yAxisEnabled",
+            "inputNames.4": "_zAxisEnabled",
+            "name": "Billboard",
+            "enabled": true,
+            "sceneObject": "@sceneObject:VoiceStatus",
+            "isPrefabInstanceRoot": false,
+            "hasPrefabChanges": false,
+            "id": "9f6308a7-75cd-423a-960d-73854a1b4697",
+            "type": "ScriptComponent"
+          }
+        }
+      ]
+    },
+    {
       "id": "0f4b41e5-9852-4c99-bf19-d7b07233d524",
       "name": "AiPreviewAgent Handler",
       "enabled": true,

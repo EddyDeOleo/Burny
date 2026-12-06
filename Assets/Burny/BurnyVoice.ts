@@ -99,12 +99,14 @@ export class BurnyVoice extends BaseScriptComponent {
   }
 
   /**
-   * "cancel [the rice / pot two]": cancel a timer. Needs an explicit target.
+   * "cancel [the rice / pot two]": cancel a timer. Always needs a clear
+   * target: a name, a number, or (hands-free only, where the wake word
+   * proves deliberateness) the gazed pot. Ambiguous: hint, no action.
    * Returns false when no timer matched (the listener shows a hint).
    */
-  voiceCancel(target: VoiceTarget): boolean {
-    if (target.kind === "gazed") {
-      // Destructive: a bare "cancel" never fires, even while gazing, so a
+  voiceCancel(target: VoiceTarget, allowGazed: boolean): boolean {
+    if (target.kind === "gazed" && !allowGazed) {
+      // Manual mode: a bare "cancel" never fires, even while gazing, so a
       // mis-heard word can't nuke a timer. The speaker must name one.
       print("[Burny] voice: say which timer to cancel "
         + "(\"cancel the rice\" / \"cancel pot two\")")
