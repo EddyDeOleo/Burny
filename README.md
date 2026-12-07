@@ -1,11 +1,72 @@
 # Burny
 
-Cooking timers anchored to each pot in SPECS AR. Stand at the stove, look at a
+Hands-free spatial cooking timer for Snap SPECS. Stand at the stove, look at a
 pot, and that pot gets its own countdown ring floating just above it — no
 phone to touch with floury hands. Timers are created by pinching preset chips
 or by voice, with gaze picking the pot.
 
+Planned with the Devpost Learn skill pack (`plan-lens` from
+`challengepost/learn-specs`, pinned in `skills-lock.json`) and built with the
+CLAD agent workflow against Lens Studio MCP (see "Build notes for CLAD" in
+the brief and the MCP rules in `AGENTS.md`).
+
 Full design: [devpost/design-brief.md](devpost/design-brief.md).
+
+## Screenshots (Interactive Preview)
+
+Live captures from the Lens Studio Interactive Preview running the simulated
+3D kitchen stand-in (stove + 3 pots at real-world scale).
+
+Running timer with countdown ring and detail label on the gazed pot:
+
+![Burny running timer: Bacon 2:16 with cyan countdown ring](./docs/assets/burny-in-proccess.png)
+
+Paused timer — ring dims and time freezes:
+
+![Burny paused timer: Bacon Paused 2:17 with dimmed ring](./docs/assets/burny-paused.png)
+
+Last seconds — the ring shifts to amber:
+
+![Burny finishing: Rice 0:04 with amber final segment](./docs/assets/burny-finishing.png)
+
+Finished alert — flashing green ring plus dismiss chip:
+
+![Burny done alert: Rice Done with green ring](./docs/assets/burny-done.png)
+
+Hold-to-cancel — the ring turns red with hold-progress feedback:
+
+![Burny canceling: Pot 2 1:58 with red ring](./docs/assets/burny-canceling.png)
+
+## Architecture
+
+Module overview generated from this repository: gaze interaction, preset
+chips, voice commands/listener, Together planning, and the per-pot timer
+experience running on the SPECS AR runtime.
+
+![Burny architecture diagram](./docs/assets/burny-diagram.png)
+
+Key scripts live in `Assets/Burny/`: `BurnyMain.ts` (rings, chips, alerts),
+`BurnyGaze.ts` (gaze dwell), `BurnyVoice.ts` + `BurnyVoiceListener.ts`
+(wake word, parsing, mic session), `BurnyTogether.ts` (Finish Together
+planning), `PotController.ts` (per-pot timer state), with LEAF scenarios
+under `Assets/Burny/Leaf/`.
+
+## How it works
+
+- **Gaze-triggered contextual UI.** Gazing at an empty pot (~0.3 s dwell)
+  reveals preset chips and a hint; gazing at a running pot shows its detail
+  label (name + exact time). Only one detail label and one chip row are ever
+  visible; everything is world-anchored to its pot, nothing head-locked.
+- **Voice wake-word + pinch chips.** Every voice command starts with "Burny"
+  (plus accepted variants) and resolves its target by dish name, pot number,
+  or gazed pot; in the preview, pinchable chips call the same shared timer
+  entries as voice.
+- **Together mode.** The TOGETHER toggle plans timers without starting them;
+  START ALL then staggers them so every dish finishes at the same moment,
+  with "Start in …" countdowns and pinch-to-start "Start now" alerts.
+- **LEAF scenarios.** 18 automated scenarios cover creation, gaze/detail
+  rules, gestures, alerts, voice parsing, and the full Together flow
+  (see table below).
 
 ## Requirements
 
