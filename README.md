@@ -12,6 +12,10 @@ the brief and the MCP rules in `AGENTS.md`).
 
 Full design: [devpost/design-brief.md](devpost/design-brief.md).
 
+## Demo
+
+![Burny demo in the Interactive Preview](./docs/assets/burny.gif)
+
 ## Screenshots (Interactive Preview)
 
 Live captures from the Lens Studio Interactive Preview running the simulated
