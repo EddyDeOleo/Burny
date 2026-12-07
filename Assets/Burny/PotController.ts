@@ -1044,7 +1044,7 @@ export class PotController extends BaseScriptComponent {
         const col = chip.getComponent("Physics.ColliderComponent") as ColliderComponent
         if (!isNull(col)) {
           const box = Shape.createBoxShape()
-          box.size = new vec3(8.6, 4.6, 6)
+          box.size = new vec3(7.0, 4.6, 6)
           col.shape = box
         }
       }

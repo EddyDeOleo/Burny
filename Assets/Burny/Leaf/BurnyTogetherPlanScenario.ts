@@ -47,8 +47,8 @@ export class BurnyTogetherPlanScenario extends Scenario {
     expect(togetherLabelText()).toBe("TOGETHER ON")
 
     // Plan all three pots via real chips: idle rings, name + duration.
-    const chips = ["2min", "5min", "8min"]
-    const durations = ["2:00", "5:00", "8:00"]
+    const chips = ["2min", "5min", "10min"]
+    const durations = ["2:00", "5:00", "10:00"]
     for (let i = 0; i < 3; i++) {
       hooks.simulateGaze(i)
       await sleep(600)

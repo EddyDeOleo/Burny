@@ -17,8 +17,8 @@ export class BurnyCreateScenario extends Scenario {
     const interactor = new BurnyLeafInteractor()
     await sleep(1500)
 
-    const chips = ["2min", "5min", "8min"]
-    const minSeconds = [110, 290, 470]
+    const chips = ["2min", "5min", "10min"]
+    const minSeconds = [110, 290, 590]
     for (let i = 0; i < 3; i++) {
       hooks.simulateGaze(i)
       await sleep(600)

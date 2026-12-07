@@ -40,13 +40,13 @@ export class BurnyVoiceMuteScenario extends Scenario {
     hooks.setVoiceHandsFree(true)
     await sleep(300)
     expect(statusText()).toBe("listening")
-    expect(micLabel()).toBe("VOICE")
+    expect(micLabel()).toBe("Listening...")
 
     // Voice mute: indicator + button say so.
     await voice.say("Burny, stop listening")
     await sleep(300)
     expect(statusText()).toBe("muted")
-    expect(micLabel()).toBe("MUTED")
+    expect(micLabel()).toBe("Voice Muted")
 
     // Muted: the mic session is dead, so nothing can parse. The mock has
     // no session to deliver to and throws; that throw plus unchanged state
@@ -69,7 +69,7 @@ export class BurnyVoiceMuteScenario extends Scenario {
     await interactor.trigger(mic[0])
     await sleep(300)
     expect(statusText()).toBe("listening")
-    expect(micLabel()).toBe("VOICE")
+    expect(micLabel()).toBe("Listening...")
     await voice.say("Burny, pause pot two")
     await sleep(300)
     expect(hooks.getPotState(1)).toBe("paused")

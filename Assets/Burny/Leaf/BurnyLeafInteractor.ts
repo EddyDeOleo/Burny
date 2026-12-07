@@ -11,7 +11,7 @@ export class BurnyLeafInteractor extends DefaultLeafInteractor {
     this.eventTimeoutMs = 15000
   }
 
-  /** Pinch a preset chip: chip is "2min" | "5min" | "8min" | "10min". */
+  /** Pinch a preset chip: chip is "2min" | "5min" | "10min". */
   async tapChip(potIndex: number, chip: string): Promise<void> {
     const name = "Pot" + (potIndex + 1) + " Chip " + chip
     const found = findInteractablesByName(name, undefined, true)
@@ -37,6 +37,16 @@ export class BurnyLeafInteractor extends DefaultLeafInteractor {
     const found = findInteractablesByName("StartAll", undefined, true)
     if (found.length === 0) {
       throw new Error("StartAll not found or not enabled")
+    }
+    await this.trigger(found[0])
+    await sleep(300)
+  }
+
+  /** Pinch END TUNE (visible only while a timer alarms). */
+  async tapEndTune(): Promise<void> {
+    const found = findInteractablesByName("EndTune", undefined, true)
+    if (found.length === 0) {
+      throw new Error("EndTune not found or not enabled")
     }
     await this.trigger(found[0])
     await sleep(300)

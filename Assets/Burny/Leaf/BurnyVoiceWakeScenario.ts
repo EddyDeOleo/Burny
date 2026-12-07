@@ -1,8 +1,8 @@
 // Hands-free wake word: only finals starting with "Burny" are parsed.
 // Covers: wake-required create, hands-free cancel on the gazed pot (the
 // wake word proves deliberateness), non-wake text ignored, wake query,
-// plus the ASR variants of accented "Burny" (Barney/Burney/Burning/Bernie).
-// Mocked ASR (no microphone).
+// plus the ASR variants of accented "Burny" (Barney/Burney/Burning/Bernie,
+// two-word "Burn it"). Mocked ASR (no microphone).
 
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
@@ -87,6 +87,24 @@ export class BurnyVoiceWakeScenario extends Scenario {
     await voice.say("Burny, resume pot two")
     await sleep(300)
     expect(hooks.getPotState(1)).toBe("running")
+
+    // Wake-word + synonym composition ("Barney" resumes too).
+    await voice.say("Burny, pause pot two")
+    await sleep(300)
+    expect(hooks.getPotState(1)).toBe("paused")
+    await voice.say("Barney, unpause pot two")
+    await sleep(300)
+    expect(hooks.getPotState(1)).toBe("running")
+
+    // Misheard two-word wake ("Burn it") with food-first order still creates.
+    hooks.simulateGaze(0)
+    await sleep(300)
+    await voice.say("Burn it, for the pasta, two minutes")
+    await sleep(300)
+    expect(hooks.getPotState(0)).toBe("running")
+    expect(hooks.getRemaining(0)).toBeGreaterThan(110)
+    expect(hooks.getRemaining(0)).toBeLessThan(121)
+    expect(hooks.getDetailText(0).indexOf("Pasta") === 0).toBe(true)
 
     voice.detach()
     hooks.clearGazeOverride() // leave the lens in live-gaze mode

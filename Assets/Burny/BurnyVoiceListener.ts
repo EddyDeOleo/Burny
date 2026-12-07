@@ -22,15 +22,17 @@ import {findInScene} from "./BurnyUtil"
 const SILENCE_UNTIL_FINAL_MS = 800
 const LABEL_IDLE = "VOICE"
 const LABEL_LISTENING = "LISTENING"
-const LABEL_MUTED = "MUTED"
+const LABEL_LISTENING_MERGED = "Listening..."
+const LABEL_MUTED_MERGED = "Voice Muted"
 const STATUS_MSG_SECONDS = 4
 const RESTART_BACKOFF_S = 1.5
 const MAX_RESTARTS = 3
 
 // Wake word + the variants ASR returns for accented "Burny" (observed:
-// Barney, Burney, Burning; Bernie is the same single-vowel confusion).
+// Barney, Burney, Burning, "Burn it"; Bernie is the same single-vowel
+// confusion). Multi-word entries are fine: both regexes below are anchored.
 // ASR also splits it across words ("Bar nie ..."), rejoined below.
-const WAKE_WORDS = ["burny", "barney", "bernie", "burney", "burning"]
+const WAKE_WORDS = ["burny", "burn it", "barney", "bernie", "burney", "burning"]
 const WAKE_TEST = new RegExp("^(" + WAKE_WORDS.join("|") + ")(\\s|$)")
 const WAKE_STRIP = new RegExp("^(" + WAKE_WORDS.join("|") + ")\\s*")
 const WAKE_SPLIT_FIX = /^bar nie\b/
@@ -428,9 +430,15 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     } else if (has("pause") || norm.indexOf("hold on") >= 0) {
       action = "pause"
       verbs = ["pause", "hold", "on"]
-    } else if (has("resume") || has("continue")) {
+    } else if (
+      has("resume") ||
+      has("continue") ||
+      has("unpause") ||
+      has("restart") ||
+      has("go")
+    ) {
       action = "resume"
-      verbs = ["resume", "continue"]
+      verbs = ["resume", "continue", "unpause", "restart", "go", "with"]
     } else {
       return null
     }
@@ -759,11 +767,12 @@ export class BurnyVoiceListener extends BaseScriptComponent {
         this.toggleListening()
       }
     })
+    const baseScale = mic.getTransform().getLocalScale()
     inter.onHoverEnter.add(() => {
-      mic.getTransform().setLocalScale(new vec3(1.15, 1.15, 1.15))
+      mic.getTransform().setLocalScale(baseScale.uniformScale(1.15))
     })
     const unhover = () => {
-      mic.getTransform().setLocalScale(new vec3(1, 1, 1))
+      mic.getTransform().setLocalScale(baseScale)
     }
     inter.onHoverExit.add(unhover)
     inter.onTriggerEnd.add(unhover)
@@ -809,7 +818,11 @@ export class BurnyVoiceListener extends BaseScriptComponent {
   /** Button label for the current mode/state (hint-expiry and transitions). */
   private baseLabel(): string {
     if (this.handsFree) {
-      return this.muted ? LABEL_MUTED : LABEL_IDLE
+      // Merged mic + status pill: the label carries the live state.
+      if (this.muted) {
+        return LABEL_MUTED_MERGED
+      }
+      return this.listening ? LABEL_LISTENING_MERGED : LABEL_IDLE
     }
     return this.listening ? LABEL_LISTENING : LABEL_IDLE
   }
@@ -842,6 +855,8 @@ export class BurnyVoiceListener extends BaseScriptComponent {
     this.statusMsgUntil = getTime() + STATUS_MSG_SECONDS
   }
 
+  // NOTE: VoiceStatus is intentionally hidden (its role merged into the
+  // mic pill). It stays in the scene and live so state/tests keep working.
   private wireIndicator(): void {
     const status = findInScene("VoiceStatus")
     if (isNull(status)) {

@@ -19,9 +19,9 @@ export class BurnyTogetherStartScenario extends Scenario {
     const interactor = new BurnyLeafInteractor()
     await sleep(1500)
 
-    // Plan 2/5/8 minutes across the three pots.
+    // Plan 2/5/10 minutes across the three pots.
     await interactor.tapTogether()
-    const chips = ["2min", "5min", "8min"]
+    const chips = ["2min", "5min", "10min"]
     for (let i = 0; i < 3; i++) {
       hooks.simulateGaze(i)
       await sleep(600)
@@ -29,23 +29,23 @@ export class BurnyTogetherStartScenario extends Scenario {
       expect(hooks.getPotState(i)).toBe("planned")
     }
 
-    // START ALL: longest (pot 3, 480 s) runs now; the rest wait.
+    // START ALL: longest (pot 3, 600 s) runs now; the rest wait.
     await interactor.tapStartAll()
     expect(hooks.getPotState(2)).toBe("running")
     expect(hooks.getPotState(0)).toBe("waiting")
     expect(hooks.getPotState(1)).toBe("waiting")
-    expect(hooks.getRemaining(2)).toBeGreaterThan(470)
+    expect(hooks.getRemaining(2)).toBeGreaterThan(590)
     expect(findSceneObjectByName("StartAll").enabled).toBe(false)
 
     // Scheduling invariant, read immediately: wait + duration == longest.
     const w0 = hooks.getWaitRemaining(0)
     const w1 = hooks.getWaitRemaining(1)
-    expect(w0).toBeGreaterThan(350)
-    expect(w0).toBeLessThan(361)
-    expect(w1).toBeGreaterThan(170)
-    expect(w1).toBeLessThan(181)
-    expect(Math.abs(w0 + 120 - 480)).toBeLessThan(1)
-    expect(Math.abs(w1 + 300 - 480)).toBeLessThan(1)
+    expect(w0).toBeGreaterThan(470)
+    expect(w0).toBeLessThan(481)
+    expect(w1).toBeGreaterThan(290)
+    expect(w1).toBeLessThan(301)
+    expect(Math.abs(w0 + 120 - 600)).toBeLessThan(1)
+    expect(Math.abs(w1 + 300 - 600)).toBeLessThan(1)
 
     // The waiting countdown runs.
     await sleep(1000)
